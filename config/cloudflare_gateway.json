@@ -1,0 +1,46 @@
+{
+  "gateway_id": "see CF_GATEWAY_ID in .env",
+  "api_settings": {
+    "authentication": true,
+    "cache_ttl": 3600,
+    "rate_limiting_limit": 15,
+    "rate_limiting_interval": 60,
+    "rate_limiting_technique": "sliding"
+  },
+  "dashboard_settings": {
+    "cache_responses": "on",
+    "logs": "on",
+    "retry_requests": "off",
+    "workers_ai_billing": "standard",
+    "provider_keys_byok": "none stored",
+    "unified_billing_credits": "none loaded",
+    "unified_billing_third_party_providers": "off (dashboard inverse of byok_only; on by default in a new gateway, turned off 2026-12-07)",
+    "guardrails_dlp_logpush": "off"
+  },
+  "request_headers": {
+    "cf-aig-max-attempts": "1"
+  },
+  "evidence": {
+    "read_in_docs_2026-12-07": [
+      "authentication",
+      "cache_ttl (60 s to one month)",
+      "rate_limiting_limit, rate_limiting_interval, rate_limiting_technique (fixed or sliding)",
+      "byok_only"
+    ],
+    "inferred": [
+      "accepted values of rate_limiting_technique",
+      "the gateway id equals the gateway name"
+    ],
+    "unproven_until_spike": {
+      "cf-aig-max-attempts: 1 means no retry": "S5",
+      "the real byok_only API field is set": "not verifiable from the dashboard; may need the API, F6"
+    },
+    "answered_by_spike": {
+      "Authorization header on /openrouter is accepted with Unified Billing for third-party providers off": "S1a 2026-12-07: 200 on /v1/chat/completions, no error 2044",
+      "cache hits count against the rate limit": "S10a 2026-12-07: consistent with not counting (n = 1)",
+      "the gateway id equals the gateway name": "dashboard Settings 2026-12-07",
+      "a request without provider credentials is refused by Cloudflare": "no, S1a keyless check 2026-12-07: forwarded, OpenRouter answered 401 (F6)",
+      "the Unified Billing for third-party providers toggle equals byok_only": "not shown; it did not block the keyless request (F6)"
+    }
+  }
+}

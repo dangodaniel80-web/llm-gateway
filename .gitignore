@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# State: data/real.db holds the daily quota counter
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local-only notes, never committed
+private/
+
+# Results: only summary.json per run is committed
+results/*/*
+!results/*/summary.json

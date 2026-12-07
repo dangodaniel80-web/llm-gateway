@@ -1,0 +1,7 @@
+{
+  "model": "google/gemma-4-26b-a4b-it",
+  "prompt_usd_per_token": 0.00000009,
+  "completion_usd_per_token": 0.00000027,
+  "date": "2026-12-07",
+  "source": "OpenRouter public models list (https://openrouter.ai/api/v1/models), read without a key; this is the paid variant of the T1 model, used only to compute hypothetical cost (C4)"
+}
