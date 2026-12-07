@@ -88,6 +88,7 @@ M5 (after A10): the real gateway started with `quota_state` at 11, logged "recon
 | 2026-12-07 | Cloudflare billing | Reported as "Billing $0", same caveat. Read-only evidence that day: Provider Keys tab shows "No provider keys configured"; Settings shows both Unified Billing switches off; Workers Free plan notice on the Logs page; no credits loaded at any point |
 | 2026-12-07 (after M4b) | OpenRouter `GET /api/v1/key` (read directly) | `usage`, `usage_daily`, `usage_weekly`, `usage_monthly` and the three `byok_usage` fields all 0; `is_free_tier` true; no credit limit. This is a read of the account's own key data, not of the billing page |
 | 2026-12-07 (after M4b) | Cloudflare dashboard header (seen in the browser) | "$0.00 Credits" |
+| 2026-12-07 (M6 dashboard check) | Cloudflare dashboard header (seen in the browser) | "$0.00 Credits" again |
 
 ## 5. Findings to raise
 

@@ -64,6 +64,18 @@ class ExplodingStore:
     def upsert_quota(self, *a):
         raise RuntimeError("disk full")
 
+    def count_policy_error(self, run_id=None):
+        raise RuntimeError("disk full")
+
+
+def counters(hooks):
+    assert hooks.store.flush()
+    conn = sqlite3.connect(hooks.store._path)
+    try:
+        return conn.execute("SELECT run_id, name, value FROM counters ORDER BY run_id, name").fetchall()
+    finally:
+        conn.close()
+
 
 def serve_one(h, data, content="ok", headers=None):
     """Drive one request through every hook the way LiteLLM does, with T1 answering."""
@@ -139,6 +151,32 @@ def test_a_bug_in_pre_call_degrades_to_t3_instead_of_failing(hooks, monkeypatch)
     data = request()
     out = run(hooks.async_pre_call_hook(KEY, None, data, "acompletion"))
     assert out["model"] == "gateway-t3" and out["metadata"]["gateway_request_id"]
+    assert counters(hooks) == [("", "policy_errors", 1)]  # no request record existed yet, so no run id
+
+
+def test_a_bug_in_a_deployment_hook_is_counted_under_the_requests_run_and_fails_nothing(hooks, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("bug")
+
+    data = request({"x-run-id": "r7"})
+    run(hooks.async_pre_call_hook(KEY, None, data, "acompletion"))
+    monkeypatch.setattr(hooks, "_cache_status", boom)
+    assert run(hooks.async_post_call_success_deployment_hook({"model": T1, "metadata": data["metadata"]}, good_response(), "acompletion")) is None
+    assert counters(hooks) == [("r7", "policy_errors", 1)]
+
+
+def test_a_store_that_cannot_count_does_not_fail_a_hook_that_is_already_failing(hooks, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("bug")
+
+    real, hooks.store = hooks.store, ExplodingStore()
+    try:
+        monkeypatch.setattr(hooks, "_cache_status", boom)
+        data = request()
+        run(hooks.async_pre_call_hook(KEY, None, data, "acompletion"))
+        assert run(hooks.async_post_call_success_deployment_hook({"model": T1, "metadata": data["metadata"]}, good_response(), "acompletion")) is None
+    finally:
+        hooks.store = real
 
 
 def test_invalid_request_is_rejected_once_and_not_logged_twice(gh, hooks):

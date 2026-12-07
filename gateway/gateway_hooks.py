@@ -100,6 +100,7 @@ class GatewayHooks(CustomLogger):
             raise
         except Exception:
             log.exception("pre-call hook failed; routing to T3")
+            self._policy_error(self.flights.get(rid))
             return self._degrade(data, rid)
 
     def _pre_call(self, data: dict, rid: str, key: Any) -> dict:
@@ -150,7 +151,15 @@ class GatewayHooks(CustomLogger):
                 flight.record.routed_around, flight.record.route_reason = 1, "guard_error"
         except Exception:
             log.exception("could not degrade to T3")
+            self._policy_error(self.flights.get(rid))
         return data
+
+    def _policy_error(self, flight: Optional[Flight] = None) -> None:
+        """Count a hook failure the gateway absorbed (NFR-5), under the request's run id when it is known."""
+        try:
+            self.store.count_policy_error((flight.record.run_id if flight is not None else None) or self.run_id)
+        except Exception:
+            log.exception("policy error could not be counted")  # called from except blocks: it must not raise either
 
     def _reject(self, flight: Flight, status: int, etype: str, error_class: str, message: str, retry_s: float = 0.0) -> HTTPException:
         r = flight.record
@@ -165,6 +174,7 @@ class GatewayHooks(CustomLogger):
     # --- per attempt: the deployment hooks (spike S3: log_failure fires once per request, these fire per attempt) --
 
     async def async_pre_call_deployment_hook(self, kwargs, call_type):
+        flight = None
         try:
             md = kwargs.get("metadata") or {}
             flight = self.flights.get(md.get(RID_KEY))
@@ -177,9 +187,11 @@ class GatewayHooks(CustomLogger):
                 return kwargs
         except Exception:
             log.exception("deployment pre-call hook failed")
+            self._policy_error(flight)
         return None
 
     async def async_post_call_success_deployment_hook(self, request_data, response, call_type):
+        flight = None
         try:
             flight, tier = self._attempt_target(request_data)
             if flight is None:
@@ -195,9 +207,11 @@ class GatewayHooks(CustomLogger):
                     self._apply_used(await asyncio.to_thread(self._fetch_used))  # the network read stays off the event loop
         except Exception:
             log.exception("deployment success hook failed")
+            self._policy_error(flight)
         return None
 
     async def async_post_call_failure_deployment_hook(self, request_data, exception, call_type, fallback_depth=None):
+        flight = None
         try:
             flight, tier = self._attempt_target(request_data)
             if flight is None:
@@ -207,6 +221,7 @@ class GatewayHooks(CustomLogger):
             # no quota count: OpenRouter's own counter ignores failed attempts (A10, spike S5)
         except Exception:
             log.exception("deployment failure hook failed")
+            self._policy_error(flight)
         return None
 
     def _attempt_target(self, request_data: dict) -> tuple[Optional[Flight], str]:
@@ -251,10 +266,12 @@ class GatewayHooks(CustomLogger):
             self.totals.save(self.store)
         except Exception:
             log.exception("quota counters could not be saved")  # the in-memory counters still guard this run (NFR-5)
+            self._policy_error()
 
     # --- finalize: one row per request, written when the post-call hook fires ------------------------------------
 
     async def async_post_call_success_hook(self, data, user_api_key_dict, response):
+        flight = None
         try:
             flight = self.flights.get((data.get("metadata") or {}).get(RID_KEY))
             if flight is None or flight.done_at is not None:
@@ -285,9 +302,11 @@ class GatewayHooks(CustomLogger):
             self._complete(flight)
         except Exception:
             log.exception("success finalization failed")
+            self._policy_error(flight)
         return None
 
     async def async_post_call_failure_hook(self, request_data, original_exception, user_api_key_dict, traceback_str=None):
+        flight = None
         try:
             flight = self.flights.get((request_data.get("metadata") or {}).get(RID_KEY))
             if flight is None or flight.done_at is not None:  # our own 400/429 comes back through here: already logged
@@ -309,6 +328,7 @@ class GatewayHooks(CustomLogger):
             )
         except Exception:
             log.exception("failure finalization failed")
+            self._policy_error(flight)
             return None
 
     async def _settle(self, flight: Flight) -> None:
@@ -342,12 +362,14 @@ class GatewayHooks(CustomLogger):
     # --- response headers (FR-9) ---------------------------------------------------------------------------------
 
     async def async_post_call_response_headers_hook(self, data, user_api_key_dict, response, request_headers=None, litellm_call_info=None):
+        flight = None
         try:
             flight = self.flights.get(((data or {}).get("metadata") or {}).get(RID_KEY))
             if flight is not None and flight.headers:
                 return dict(flight.headers)
         except Exception:
             log.exception("response headers hook failed")
+            self._policy_error(flight)
         return None
 
     def _sweep(self, now: float) -> None:

@@ -141,11 +141,11 @@ Row fields (DDL in architecture.md): `request_id`, `ts_utc`, `mode` (`mock|real`
 - `run_id` and `scenario` arrive as client headers `x-run-id`, `x-scenario`; readability in the hook **[TEST S3]**. The hook also forwards `cf-aig-metadata: {"run_id": ..., "scenario": ...}` (≤ 10 entries, 12 KB, string/number/boolean values **[V]**) so Cloudflare dashboards can be filtered to one run. Mechanism **[TEST S3]**.
 - Cloudflare side **[V]**: dashboard shows Requests, Token Usage, Costs, Errors, Cached Responses, filterable by provider, model and metadata; **no latency percentiles**; GraphQL data is sampled; log entries carry status, tokens, cost, duration. Free-plan logs: 0.5 GB/day ingest, 7-day retention **[V]** (assumes first gateway created ≥ 2026-09-24, PRD §8). Set `cf-aig-collect-log-payload: false` to keep metadata but drop prompt and response bodies **[V]**.
 - Reconciliation per run: `rows == requests sent` (client count); Cloudflare request count == `T1+T2 attempts that reached the network` ± sampling; any mismatch is reported, not hidden.
-- `report` prints per-run: SLO table (§8), tier mix, error classes, quota used, `policy_errors`, `log_errors`.
+- `report` prints per-run: SLO table (§8), tier mix, error classes, quota used, `policy_errors`, `log_errors`. The gateway saves the two counters per run id in the `counters` table (amendment B1); an error with no known run is saved under an empty run id and shown on its own line.
 
 ## 8. SLOs and measurement definitions
 
-Targets are the PRD's proposed goals. Every value is computed from `results/<run_id>/` with `n`, run id, config hash, pinned model IDs, date. **p95 is printed only when n ≥ 20; below that the report prints max and marks it "indicative"** (a p95 of 10 samples is the maximum).
+Targets are the PRD's proposed goals. Every value is computed from `results/<run_id>/` with `n`, run id, config hash, pinned model IDs, date. **p95 is printed only when n ≥ 20; below that the report prints max and marks it "indicative"** (a p95 of 10 samples is the maximum). Percentiles are nearest-rank: the smallest sample with at least that share of the samples at or below it (amendment B2).
 
 | SLO | Definition |
 |---|---|
@@ -153,7 +153,7 @@ Targets are the PRD's proposed goals. Every value is computed from `results/<run
 | Availability | `successes / (requests − intentional_rejects)`; intentional rejects are C1 429s |
 | Error rate after fallback | `(non-success − intentional_rejects) / (requests − intentional_rejects)` |
 | Error rate before fallback | Among requests that were *not* routed around, the share whose first attempt failed. Cross-check by a run with fallbacks disabled (L3) |
-| Latency p50 / p95 | `total_ms`, split by tier served, by cache `HIT` vs `MISS`, and warm vs cold T3 |
+| Latency p50 / p95 | `total_ms` of served requests (a tier is recorded; failed and rejected requests are not latencies of an answer), split by tier served, by cache `HIT` vs `MISS` (T1 and T2 only), and warm vs cold T3 (amendment B3) |
 | Cache hit rate | `HIT / (HIT + MISS)` over cacheable T1/T2 requests; plus **repeat hit rate** excluding the first occurrence of each `prompt_hash` within the TTL |
 | Cost per 1,000 requests | **Actual:** `Σ cost_actual / n × 1000` (expected 0). **Hypothetical:** `Σ cost_hyp / n × 1000`, HIT counted at 0; plus "cost avoided by cache" = Σ tokens of HITs × reference price. Always printed with the reference model name, price and date |
 | Failover time | §4.5, computed only over requests that had at least one failed attempt, per failure scenario: p50, max, and n. Requests routed around by the breaker or a guard have a successful first attempt and near-zero failover time; they are reported separately as `routed_around` counts so they cannot dilute the figure |

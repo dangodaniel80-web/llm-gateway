@@ -1,5 +1,5 @@
 PRAGMA journal_mode = WAL;
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;  -- 2 adds the counters table (amendment B1); version 1 files gain it on the next start
 
 CREATE TABLE IF NOT EXISTS requests (
   request_id         TEXT PRIMARY KEY,
@@ -46,4 +46,11 @@ CREATE TABLE IF NOT EXISTS quota_state (
   day_utc        TEXT PRIMARY KEY,                     -- 'YYYY-MM-DD'
   upstream_calls INTEGER NOT NULL DEFAULT 0,
   hyp_spend_usd  REAL    NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS counters (                    -- NFR-5: errors the gateway absorbed, per run
+  run_id TEXT    NOT NULL,                               -- '' when the error cannot be tied to a run
+  name   TEXT    NOT NULL CHECK (name IN ('policy_errors','log_errors')),
+  value  INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (run_id, name)
 );

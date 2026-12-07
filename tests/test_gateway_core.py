@@ -662,9 +662,9 @@ def test_apply_attempts_failover_ms_never_negative():
 def test_schema_loads_and_sets_version():
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA.read_text(encoding="utf-8"))
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert {"requests", "quota_state"} <= names
+    assert {"requests", "quota_state", "counters"} <= names
 
 
 @pytest.mark.parametrize("patch", [{"mode": "bogus"}, {"tier_served": "T9"}, {"success": 2}, {"cache_status": "X"}, {"intentional_reject": 3}])
@@ -748,7 +748,82 @@ def test_store_unopenable_database_degrades_instead_of_raising(tmp_path):
     s.put(rec())
     assert s.flush()
     assert s.log_errors == 2
+    s.count_policy_error("r1")
+    s.close()  # trying to save the waiting counts must neither hang nor count as a lost row
+    assert (s.log_errors, s.policy_errors) == (2, 1)
+
+
+# --- Counters (amendment B1) -----------------------------------------------------------------------------------
+
+def counters(path):
+    conn = sqlite3.connect(path)
+    try:
+        return {(r, n): v for r, n, v in conn.execute("SELECT run_id, name, value FROM counters")}
+    finally:
+        conn.close()
+
+
+def test_policy_errors_are_saved_per_run_and_unattributed_ones_under_empty_run(store, tmp_path):
+    store.count_policy_error("r1")
+    store.count_policy_error("r1")
+    store.count_policy_error()
+    assert store.flush() and store.policy_errors == 3
+    assert counters(tmp_path / "t.db") == {("r1", "policy_errors"): 2, ("", "policy_errors"): 1}
+
+
+def test_a_log_error_is_saved_with_the_next_good_write_under_the_lost_rows_run(store, tmp_path):
+    store.put(rec(request_id="a", run_id="r9"))
+    store.put(rec(request_id="a", run_id="r9"))  # duplicate key: this write fails and rolls back
+    store.put(rec(request_id="b", run_id="r9"))
+    assert store.flush() and store.log_errors == 1
+    assert counters(tmp_path / "t.db") == {("r9", "log_errors"): 1}
+    store.upsert_quota("2026-12-07", 1, 0.0)
+    assert store.flush()
+    assert counters(tmp_path / "t.db") == {("r9", "log_errors"): 1}  # saved once, not added again
+
+
+def test_counts_add_up_across_restarts(tmp_path):
+    for _ in range(2):
+        s = gc.Store(tmp_path / "t.db")
+        s.count_policy_error("r1")
+        s.close()
+    assert counters(tmp_path / "t.db") == {("r1", "policy_errors"): 2}
+
+
+def test_close_saves_log_errors_that_were_waiting_for_a_good_write(tmp_path):
+    s = gc.Store(tmp_path / "t.db")
+    s.put(rec(request_id="a", run_id="r1"))
+    s.put(rec(request_id="a", run_id="r1"))  # fails; nothing writes after it
+    assert s.flush() and s.log_errors == 1
     s.close()
+    assert counters(tmp_path / "t.db") == {("r1", "log_errors"): 1}
+
+
+def test_counting_after_close_never_raises(tmp_path):
+    s = gc.Store(tmp_path / "t.db")
+    s.close()
+    s.count_policy_error("r1")
+    assert s.policy_errors == 1
+
+
+def test_a_version_1_database_gains_the_counters_table_and_keeps_its_data(tmp_path):
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+    conn.execute(gc._INSERT, asdict(rec(request_id="old")))
+    conn.execute(gc._UPSERT, ("2026-12-07", 14, 0.5))
+    conn.executescript("DROP TABLE counters; PRAGMA user_version = 1;")  # what a file written before B1 looks like
+    conn.commit()
+    conn.close()
+    s = gc.Store(path)
+    assert s.flush() and s.log_errors == 0
+    assert s.load_quota("2026-12-07") == (14, 0.5)
+    s.close()
+    conn = sqlite3.connect(path)
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert conn.execute("SELECT request_id FROM requests").fetchall() == [("old",)]
+    assert conn.execute("SELECT COUNT(*) FROM counters").fetchone()[0] == 0
+    conn.close()
 
 
 def test_load_quota_without_a_row_is_zero(store):

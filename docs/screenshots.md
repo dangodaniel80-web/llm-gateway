@@ -1,0 +1,44 @@
+# Screenshot checklist (Milestone 6)
+
+Which Cloudflare and OpenRouter views to capture for the write-up, and what each one proves. No image is captured yet. On
+2026-12-07 the Logs view was checked read-only (results in rows 2 and 3 and in rule 4); the other views were not opened. Evidence
+tags as everywhere: **[V]** read in official docs, **[INF]** inferred, **[TEST]** unproven until looked at.
+
+## Rules for every screenshot
+
+1. **Crop out the browser address bar and tab strip.** The dashboard URL contains the account id, and the gateway URL contains the
+   account id and the gateway id. Neither is a secret, but both stay out of the repository and out of screenshots (TRD §9).
+2. **Blur or crop:** the account name and avatar menu, any email address, the gateway name and id wherever the page prints them, API
+   key and token names, and organization names on OpenRouter.
+3. **Never open a view that prints a secret:** token pages, the API Keys page, `.env`, the terminal with the launcher environment. The
+   client and the gateway never print the master key, so terminal captures of `harness/client.py` output are fine.
+4. **Prompt and response bodies must not be visible.** Prompts are synthetic, but free-model data handling is not documented. The
+   `cf-aig-collect-log-payload: false` header drops bodies from the log **[V]**. Seen on 2026-12-07 (n = 1 each): the log entry of
+   the gateway request `m5-real-001` shows the Request and Response panels as "Not available", while a direct spike call that did not
+   send the header (the T2 reasoning-off spike call) shows both bodies. The header is the only known difference, so it is the likely cause
+   **[INF]**, not isolated. Direct spike entries still hold prompt text, so never capture the payload tab of those; list views are
+   the safe default.
+5. **One run id per screenshot set.** Filter to the run, say which run id it is in the caption, and give its mode. Mock traffic never
+   reaches Cloudflare, so every dashboard view below is a `real` run.
+6. **Caption every image with:** date (UTC), run id, what it proves, and the matching row in `results/<run_id>/summary.json`.
+
+## Views to capture
+
+| # | View | What it proves | Compare with | Status |
+|---|---|---|---|---|
+| 1 | Gateway **Analytics**: Requests, Errors and Cached Responses for the day | Real traffic went through Cloudflare, and how much was cached | `reconciliation.cloudflare_entries_expected` and `cache.status_counts` in the summary (sampling means a small difference is allowed) | not captured |
+| 2 | **Logs** filtered by the metadata key `run_id` | One run can be isolated in the dashboard, so the numbers can be checked per run | The run's row count (`cloudflare_entries_expected`) | filter works **[TEST, passed]**: Query Builder, filter key `request.metadata.run_id`, operation equals; counts matched the report for 3 runs (`m5-real-001` 2, `m4b-S3` 6, `m4b-S10b` 4); not captured as an image |
+| 3 | One **log entry** (list row, not the payload): provider `openrouter`, status, tokens, cost, duration | The request reached the provider with the expected status and zero cost | The row with the same `cf_log_id` when the hook captured it | not captured. Seen: an entry's metadata lists `run_id`, `scenario` and `request_id` (the `m5-real-001` entry's `request_id` equals the gateway row's); a request Cloudflare refused with error 2003 also carries its metadata |
+| 4 | A **cache HIT** entry next to the MISS that filled it (scenario X9) | The cache answered without a second provider call | `cache.hit_rate` and `repeat_hit_rate` | not captured |
+| 5 | A **429 with error 2003** (Cloudflare's own rate limit) | The upstream-protection limit is real and the gateway degrades to T3 | S10a and S10b in `docs/spikes.md`; `error_classes` | not captured; needs the limit lowered again (a Cloudflare change: ask first) |
+| 6 | Gateway **Costs**: $0.00 | No spend through the gateway | `cost.actual_usd_per_1000` (0) | not captured |
+| 7 | Gateway **Settings**: caching on (TTL 3600 s), rate limit 15 per 60 s sliding, retry off, Unified Billing for third-party providers off | The controls the design relies on are configured | `config/cloudflare_gateway.json` | not captured |
+| 8 | OpenRouter **Activity** or **Credits**: no credits, no spend | The account stayed at zero spend, and paid models cannot be charged | `docs/spikes.md` section 4 (billing checks) | not captured |
+
+Items 5 and 7 show settings. Looking at them changes nothing; changing them is a Cloudflare setting change and needs approval.
+
+## Fallback if the metadata filter does not work
+
+Not needed today (the filter worked, see row 2); kept in case a later dashboard change breaks it. If the log view cannot be filtered by `run_id` metadata, filter by time window instead (the run's first and last `ts_utc` from
+`summary.json`), keep the run isolated by running nothing else on the gateway in that window, and say in each caption that the filter
+was a time window, not the metadata key.

@@ -512,10 +512,19 @@ _UPSERT = (
     "INSERT INTO quota_state (day_utc, upstream_calls, hyp_spend_usd) VALUES (?, ?, ?) "
     "ON CONFLICT(day_utc) DO UPDATE SET upstream_calls = excluded.upstream_calls, hyp_spend_usd = excluded.hyp_spend_usd"
 )
+_COUNT_ADD = (
+    "INSERT INTO counters (run_id, name, value) VALUES (?, ?, ?) "
+    "ON CONFLICT(run_id, name) DO UPDATE SET value = value + excluded.value"
+)
 
 
 class Store:
-    """Best-effort log writer: one thread, one queue, one transaction per row. It never raises to the caller."""
+    """Best-effort log writer: one thread, one queue, one transaction per row. It never raises to the caller.
+
+    Two counters (NFR-5), `log_errors` and `policy_errors`, are kept in memory and saved per run in the `counters` table. A
+    saved count is added in the same transaction as the next successful write; a count made while the file is unwritable
+    therefore waits for the next good write, and is lost if the process is killed first.
+    """
 
     def __init__(self, db_path: str | Path, schema_path: str | Path | None = None) -> None:
         self._path = str(db_path)
@@ -524,6 +533,8 @@ class Store:
         self._err_lock = threading.Lock()
         self._closed = False
         self.log_errors = 0
+        self.policy_errors = 0
+        self._unsaved: dict[tuple[str, str], int] = {}  # (run_id or '', counter name) -> count not yet in the database
         self._conn: Optional[sqlite3.Connection] = None
         try:
             self._conn = self._connect()
@@ -538,9 +549,20 @@ class Store:
         conn.executescript(self._schema)
         return conn
 
-    def _count_error(self) -> None:
+    def _bump(self, name: str, run_id: Optional[str]) -> None:
         with self._err_lock:
-            self.log_errors += 1
+            setattr(self, name, getattr(self, name) + 1)
+            key = (run_id or "", name)
+            self._unsaved[key] = self._unsaved.get(key, 0) + 1
+
+    def _count_error(self, run_id: Optional[str] = None) -> None:
+        self._bump("log_errors", run_id)
+
+    def count_policy_error(self, run_id: Optional[str] = None) -> None:
+        """A hook failed and the gateway carried on (fail open, or degraded to T3)."""
+        self._bump("policy_errors", run_id)
+        if not self._closed:
+            self._q.put(("counts", None))
 
     def put(self, record: RequestRecord) -> None:
         try:
@@ -548,7 +570,7 @@ class Store:
                 raise RuntimeError("store is closed")
             self._q.put(("row", asdict(record)))
         except Exception:
-            self._count_error()
+            self._count_error(getattr(record, "run_id", None))
 
     def upsert_quota(self, day: str, calls: int, spend_usd: float) -> None:
         if self._closed:
@@ -576,6 +598,9 @@ class Store:
 
     def close(self, timeout_s: float = 10.0) -> None:
         self.flush(timeout_s)
+        if not self._closed:
+            self._q.put(("counts", None))  # last chance to save counts that were waiting for a good write
+            self.flush(timeout_s)
         self._closed = True
         self._q.put(None)
         self._thread.join(timeout_s)
@@ -597,7 +622,8 @@ class Store:
                     return
                 self._write(*item)
             except Exception:
-                self._count_error()
+                if item[0] != "counts":  # a failed save of counts is not a lost row; the counts stay unsaved and are tried again
+                    self._count_error(item[1].get("run_id") if item[0] == "row" else None)
                 log.exception("log write failed; the row is dropped")
                 self._drop_connection()  # reconnect on the next write
             finally:
@@ -606,8 +632,18 @@ class Store:
     def _write(self, kind: str, payload) -> None:
         conn = self._conn or self._connect()
         self._conn = conn
+        with self._err_lock:
+            saving = dict(self._unsaved)
         with conn:
             if kind == "row":
                 conn.execute(_INSERT, payload)
-            else:
+            elif kind == "quota":
                 conn.execute(_UPSERT, payload)
+            for (run_id, name), n in saving.items():
+                conn.execute(_COUNT_ADD, (run_id, name, n))
+        with self._err_lock:  # committed: take what was saved off the waiting list (new counts may have arrived meanwhile)
+            for key, n in saving.items():
+                if self._unsaved[key] > n:
+                    self._unsaved[key] -= n
+                else:
+                    del self._unsaved[key]

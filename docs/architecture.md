@@ -192,7 +192,7 @@ Two files, so the logic is testable without LiteLLM. `gateway_hooks.py` adds its
 | `classify(status, exc, tier)` | Returns one of model, path, account, caller or local | §4.2 |
 | `hyp_cost(...)` | Tokens × reference price | §8 |
 | `Attempt` / `RequestRecord` | One try against one tier, and the final row (`apply_attempts` fills the derived fields); the in-flight dict lives in `gateway_hooks.py` | §7 |
-| `Store` | Writer thread + queue; `put`, `upsert_quota`, `load_quota`; failures counted in `log_errors` | NFR-5 |
+| `Store` | Writer thread + queue; `put`, `upsert_quota`, `load_quota`, `count_policy_error`; failures counted in `log_errors`. Both counters are saved per run in the `counters` table (amendment B1), added to the stored value in the transaction of the next successful write (and once more at close). A count made while the file is unwritable waits for a good write and is lost if the process is killed first | NFR-5 |
 
 **`gateway_hooks.py`**: `class GatewayHooks(CustomLogger)` and the instance `handler` named in `config.yaml` **[V]**.
 
@@ -205,6 +205,8 @@ Two files, so the logic is testable without LiteLLM. `gateway_hooks.py` adds its
 | `async_post_call_failure_hook` | Finalize the failed row; return the clean JSON error (502/504). A request the plugin already rejected (400, 429) also passes through here and is left alone |
 | `async_post_call_response_headers_hook` | Add `x-gateway-*` headers (fires on success, rejections and failures) |
 
+Every hook that fails open or degrades to T3 (the `except` branches in `gateway_hooks.py`) calls `_policy_error`, which counts it under the request's run id, or the process run id, or none (amendment B1); counting itself never raises.
+
 In-flight state is a dict keyed by `request_id` (carried in LiteLLM request metadata, proven in mock mode, spike S3), with a periodic sweep so a lost event cannot leak memory. Guard errors degrade to T3 (NFR-5).
 
 **Finalization.** The rows are finalized in the post-call hooks, after the deployment hooks have recorded the attempts (amendment A2). A guard remains: if an attempt is still open when the post-call hook runs, it waits up to 2 s (initial) for it; if it never closes, that attempt is recorded with outcome `unknown`, the row is still written, and `incomplete_rows` is incremented, so a request is never silently dropped from the log. The earlier design finalized on whichever came last of the post-call hook and a late log event; with the deployment hooks that case does not arise.
@@ -215,7 +217,7 @@ Real mode uses `data/real.db` (the quota counter must persist across restarts). 
 
 ```sql
 PRAGMA journal_mode = WAL;
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;  -- 2 adds the counters table (amendment B1); version 1 files gain it on the next start
 
 CREATE TABLE IF NOT EXISTS requests (
   request_id         TEXT PRIMARY KEY,
@@ -262,6 +264,13 @@ CREATE TABLE IF NOT EXISTS quota_state (
   day_utc        TEXT PRIMARY KEY,                     -- 'YYYY-MM-DD'
   upstream_calls INTEGER NOT NULL DEFAULT 0,
   hyp_spend_usd  REAL    NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS counters (                    -- NFR-5: errors the gateway absorbed, per run
+  run_id TEXT    NOT NULL,                               -- '' when the error cannot be tied to a run
+  name   TEXT    NOT NULL CHECK (name IN ('policy_errors','log_errors')),
+  value  INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (run_id, name)
 );
 ```
 

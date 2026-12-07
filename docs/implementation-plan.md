@@ -159,9 +159,11 @@ Spike order follows TRD §11 as amended by P1 (§7): S1 is split into S1a (strai
 - Fixture DB with hand-computed answers.
 
 **Done**
-- [ ] `report.py` reproduces the hand-computed fixture numbers exactly.
-- [ ] A mock run produces `results/<run_id>/summary.json` labelled `mock`.
-- [ ] Screenshot checklist complete; metadata filter verified in the dashboard (from M4b traffic).
+- [x] `report.py` reproduces the hand-computed fixture numbers exactly. *`tests/test_report.py`: a 26-row fixture whose answers are worked out in the test comments (counts and ratios exactly, floats to the 6 decimals the report rounds to); 6 deliberate breaks of the report code were each caught.*
+- [x] A mock run produces `results/<run_id>/summary.json` labelled `mock`. *Run id `m6-mock-001`: T1 returns 500 for 40% of requests (seeded), client limit 25 per minute, 30 requests sent (25 served, 5 intentional rejects), rows reconciled with the client log. It is a demonstration of the report, not one of the TRD §10 scenarios (those are Milestone 7).*
+- [x] Screenshot checklist complete; metadata filter verified in the dashboard (from M4b traffic). *Checklist written: `docs/screenshots.md`. Dashboard check (read-only, 2026-12-07, real runs): the Logs query builder filters on `request.metadata.run_id` (equals); entry counts were `m5-real-001` 2, `m4b-S3` 6, `m4b-S10b` 4, each equal to the report's `cloudflare_entries_expected` for that run. Not done: the `m4b-S1b` filter. No screenshot images were captured; the checklist rows stay "not captured".*
+
+**Decided (2026-12-07, "Approve all"):** `docs/amendment-m6.md`, applied. B1 option (a): `policy_errors` and `log_errors` are saved per run in a `counters` table (schema version 2) and the report prints them; B2 and B3 added to TRD §8; B4 to B6 need no spec change.
 
 **Fallback:** metadata filter not available → filter by time window and say so in the checklist.
 

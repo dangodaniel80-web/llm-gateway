@@ -1,0 +1,162 @@
+{
+  "report_version": 1,
+  "run_id": "m6-mock-001",
+  "mode": "mock",
+  "n_requests": 30,
+  "first_ts_utc": "2026-12-07T19:02:11.035Z",
+  "last_ts_utc": "2026-12-07T19:02:13.791Z",
+  "models_served": {
+    "T1": {
+      "google/gemma-4-26b-a4b-it:free": 16
+    },
+    "T2": {
+      "nvidia/nemotron-3.5-lightning:free": 9
+    },
+    "T3": {}
+  },
+  "slo": {
+    "successes": 25,
+    "intentional_rejects": 5,
+    "availability": {
+      "value": 1.0,
+      "n": 25
+    },
+    "error_rate_after_fallback": {
+      "value": 0.0,
+      "n": 25
+    },
+    "error_rate_before_fallback": {
+      "value": 0.36,
+      "n": 25
+    }
+  },
+  "tier_mix": {
+    "T1": 16,
+    "T2": 9,
+    "none": 5
+  },
+  "error_classes": {
+    "rate_limited": 5
+  },
+  "failover_reasons": {
+    "error_500": 9
+  },
+  "routed_around": {
+    "n": 0,
+    "by_reason": {}
+  },
+  "latency_ms": {
+    "served": {
+      "n": 25,
+      "p50": 36,
+      "p95": 125,
+      "max": 539
+    },
+    "by_tier": {
+      "T1": {
+        "n": 16,
+        "p50": 28,
+        "p95": null,
+        "max": 539
+      },
+      "T2": {
+        "n": 9,
+        "p50": 76,
+        "p95": null,
+        "max": 125
+      },
+      "T3": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "by_cache": {
+      "HIT": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "MISS": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "t3_cold_flag": "not recorded (amendment A7): T3 rows are pooled",
+    "t3_warm": null,
+    "t3_cold": null
+  },
+  "cache": {
+    "status_counts": {
+      "NA": 30
+    },
+    "hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0
+    },
+    "repeat_hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0,
+      "ttl_s": 3600.0
+    }
+  },
+  "cost": {
+    "n": 30,
+    "actual_usd_per_1000": 0.0,
+    "hypothetical_usd_per_1000": 0.001623,
+    "hypothetical_avoided_by_cache_usd": 0,
+    "reference_price": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "prompt_usd_per_token": 9e-08,
+      "completion_usd_per_token": 2.7e-07,
+      "date": "2026-12-07"
+    }
+  },
+  "failover": {
+    "requests_with_a_failed_attempt": 9,
+    "served_after_failure": 9,
+    "not_served": 0,
+    "failover_ms_by_scenario": {
+      "m6demo": {
+        "n": 9,
+        "p50": 66,
+        "p95": null,
+        "max": 114
+      }
+    },
+    "routed_around_not_included": 0
+  },
+  "quota": {
+    "upstream_calls": 25,
+    "per_100_requests": 83.3333,
+    "quota_used_after_max": 25
+  },
+  "reconciliation": {
+    "rows": 30,
+    "cloudflare_entries_expected": null,
+    "client_log": 30,
+    "client_lines_without_request_id": 0,
+    "missing_in_database": [],
+    "missing_in_database_count": 0,
+    "rows_not_in_client_log": 0,
+    "consistent": true
+  },
+  "gateway_overhead": {
+    "m6demo": {
+      "n": 25,
+      "p50": 36,
+      "p95": 115,
+      "max": 1004
+    }
+  },
+  "absorbed_errors": {
+    "recorded": false,
+    "reason": "database written before schema version 2, amendment B1"
+  }
+}
