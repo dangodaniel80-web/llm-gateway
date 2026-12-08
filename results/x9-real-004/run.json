@@ -1,0 +1,52 @@
+{
+  "run_id": "x9-real-004",
+  "scenario": "X9",
+  "title": "Cache: 10 prompts x 4 sends, real path on T1, else T2",
+  "mode": "real",
+  "harness": "m7-1",
+  "started_utc": "2026-12-08T04:03:51+00:00",
+  "finished_utc": "2026-12-08T04:09:17+00:00",
+  "duration_s": 326.7,
+  "n_sent": 40,
+  "git": {
+    "commit": "0194d9e95d12ab89d4e88bf8f790389943107cec",
+    "dirty": true
+  },
+  "config_hash": "debde9ba6bde",
+  "env_overrides": {},
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "X9",
+      "n": 10,
+      "faults": [],
+      "repeat": 4,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {},
+      "require_tiers": [
+        "T1",
+        "T2"
+      ]
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1419
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 942,
+    "peak_used_mb": 7130
+  },
+  "t3": "ollama",
+  "mock_requests_seen": null,
+  "mock_t3_requests_seen": null,
+  "aborted": null
+}
