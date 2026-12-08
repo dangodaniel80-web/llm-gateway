@@ -1,0 +1,52 @@
+{
+  "run_id": "x9-real-005",
+  "scenario": "X9",
+  "title": "Cache: 10 prompts x 4 sends, real path on T1, else T2",
+  "mode": "real",
+  "harness": "m7-1",
+  "started_utc": "2026-12-08T04:52:35+00:00",
+  "finished_utc": "2026-12-08T04:54:12+00:00",
+  "duration_s": 97.1,
+  "n_sent": 8,
+  "git": {
+    "commit": "c3dea40ead553ff0a6b4f220f69af7e2214e02cd",
+    "dirty": false
+  },
+  "config_hash": "debde9ba6bde",
+  "env_overrides": {},
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "X9",
+      "n": 10,
+      "faults": [],
+      "repeat": 4,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {},
+      "require_tiers": [
+        "T1",
+        "T2"
+      ]
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1201
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 6,
+    "peak_used_mb": 8066
+  },
+  "t3": "ollama",
+  "mock_requests_seen": null,
+  "mock_t3_requests_seen": null,
+  "aborted": "available RAM fell to 6 MB, below the floor of 512 MB"
+}

@@ -1,0 +1,38 @@
+{
+  "run_id": "x9-real-006",
+  "scenario": "X9",
+  "mode": "real",
+  "n_sent": 40,
+  "n_rows": 40,
+  "passed": false,
+  "checks": [
+    {
+      "name": "10 distinct prompts, 4 sends each",
+      "ok": true,
+      "detail": "10 prompts, sends [4, 4, 4, 4, 4, 4, 4, 4, 4, 4]"
+    },
+    {
+      "name": "each prompt: MISS, then HIT, HIT, HIT",
+      "ok": false,
+      "detail": "0 of 10 prompts"
+    },
+    {
+      "name": "10 upstream calls in total (a HIT counts 0, A10)",
+      "ok": false,
+      "detail": "4; the gateway counter moved by 4"
+    },
+    {
+      "name": "every request answered 200 by T2",
+      "ok": false,
+      "detail": "4 of 40"
+    },
+    {
+      "name": "the client saw 200 every time",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "measured": {
+    "tier": "T2"
+  }
+}
