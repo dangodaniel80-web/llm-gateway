@@ -8,6 +8,8 @@
         model names and other defaults from .env.example. It never reads .env.
   real: reads .env (never printed) over the defaults of .env.example, uses data\real.db (the daily quota counter;
         never delete it).
+  -InvalidProviderKey (real mode only, scenario X1): the OpenRouter key sent upstream is replaced by a made-up value in this
+        process only; .env is not edited. The gateway's own master key is unchanged.
   Everything else (the six plugin parameters CLIENT_RPM, UPSTREAM_RPM_CAP, UPSTREAM_DAILY_CAP, BUDGET_USD_DAILY,
   MAX_TOKENS_CEILING and BREAKER_S; the three timeouts; T1_MODEL, T2_MODEL, T3_MODEL, T3_API_BASE) may be set in the
   calling shell first; a value set there wins over the file. Tests use this to point T3 at a mock.
@@ -20,7 +22,8 @@ param(
     [ValidatePattern('^[A-Za-z0-9_-]{1,40}$')][string]$RunId,
     [string]$T1Base,
     [string]$T2Base,
-    [int]$Port = 4000
+    [int]$Port = 4000,
+    [switch]$InvalidProviderKey
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -50,6 +53,7 @@ if ($Mode -eq 'mock') {
     $vars['CF_AIG_TOKEN'] = 'mock-cf-token'
     $vars['T1_API_BASE'] = if ($T1Base) { $T1Base } else { 'http://127.0.0.1:9100/t1/v1' }
     $vars['T2_API_BASE'] = if ($T2Base) { $T2Base } else { 'http://127.0.0.1:9100/t2/v1' }
+    if ($InvalidProviderKey) { throw '-InvalidProviderKey is for real mode; in mock mode the mock upstream answers 401 on request.' }
 } else {
     $envFile = Join-Path $root '.env'
     if (-not (Test-Path $envFile)) { throw 'Missing .env (copy .env.example and fill it in yourself).' }
@@ -59,6 +63,7 @@ if ($Mode -eq 'mock') {
         if (-not $vars[$k]) { throw "$k is empty in .env." }
     }
     if ($T1Base -or $T2Base) { throw 'Real mode does not take -T1Base or -T2Base.' }
+    if ($InvalidProviderKey) { $vars['OPENROUTER_API_KEY'] = 'sk-or-invalid' }
     $cf = "https://gateway.ai.cloudflare.com/v1/$($vars['CF_ACCOUNT_ID'])/$($vars['CF_GATEWAY_ID'])/openrouter/v1"
     $vars['T1_API_BASE'] = $cf
     $vars['T2_API_BASE'] = $cf

@@ -52,15 +52,16 @@ def load_prompts(path: Path = PROMPTS) -> list[dict]:
 
 
 def build_request(port: int, key: str, prompt: dict, run_id: str, scenario: str, client_id: str,
-                  model: str = "gateway-default", max_tokens: int = 64, skip_cache: bool = False
-                  ) -> tuple[str, dict, bytes]:
-    """(url, headers, body) of one non-streaming chat request."""
+                  model: str = "gateway-default", max_tokens: int = 64, skip_cache: bool = False,
+                  extra_body: Optional[dict] = None) -> tuple[str, dict, bytes]:
+    """(url, headers, body) of one non-streaming chat request. `extra_body` fields are added last (L3 sends disable_fallbacks)."""
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}",
                "x-run-id": run_id, "x-scenario": scenario, "x-client-id": client_id}
     if skip_cache:
         headers["x-gateway-skip-cache"] = "true"
     body = {"model": model, "max_tokens": max_tokens,
             "messages": [{"role": "user", "content": f"{prompt['text']} (ref {nonce(run_id)})"}]}
+    body.update(extra_body or {})
     return f"http://{HOST}:{port}/v1/chat/completions", headers, json.dumps(body).encode()
 
 

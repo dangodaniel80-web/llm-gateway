@@ -30,6 +30,13 @@ def test_skip_cache_flag_becomes_the_gateway_header():
     assert headers["x-gateway-skip-cache"] == "true"
 
 
+def test_extra_body_fields_are_added_and_default_to_none():
+    body = lambda **kw: json.loads(hc.build_request(4000, "k", PROMPT, "r", "s", "c", **kw)[2])
+    assert "disable_fallbacks" not in body()
+    assert body(extra_body={"disable_fallbacks": True})["disable_fallbacks"] is True
+    assert body(extra_body={"disable_fallbacks": True})["messages"] == body()["messages"]  # the prompt is untouched
+
+
 def test_nonce_is_stable_inside_a_run_and_differs_between_runs():
     body = lambda run: json.loads(hc.build_request(4000, "k", PROMPT, run, "s", "c")[2])["messages"][0]["content"]
     assert body("run-1") == body("run-1")  # repeats of one prompt share the text, so they can be cache HITs
