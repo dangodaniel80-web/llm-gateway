@@ -94,6 +94,7 @@ Reference price (`config/reference_price.json`): `google/gemma-4-26b-a4b-it`, $0
 | `LITELLM_MASTER_KEY` | from `.env` | `sk-mock-<RunId>` (a throwaway; the launcher prints it, mock mode only) |
 | `OPENROUTER_API_KEY`, `CF_AIG_TOKEN` | from `.env` | throwaways (`sk-or-mock`, `mock-cf-token`), so mock mode never touches a real secret |
 | `CF_AIG_AUTH_HEADER` | `Bearer <CF_AIG_TOKEN>`, composed by the launcher | same, with the throwaway |
+| `-InvalidProviderKey` (switch) | replaces the OpenRouter key the gateway sends with a made-up value, in the launcher's process only (scenario X1r); `.env` is not edited | refused: the mock answers 401 on request |
 | `PYTHONUTF8` | `1` | `1`; without it a redirected cp1252 stdout crashes the proxy's startup banner ([spikes.md](spikes.md) F7) |
 
 Path form (resolved in M4a for the mock): LiteLLM appends `/chat/completions` to `api_base`, so a base must end in `/v1`. The request that worked in S1a was `<gateway>/openrouter/v1/chat/completions`, so the real base above is the S1a path minus the suffix. S1b confirmed that the real call works through LiteLLM.

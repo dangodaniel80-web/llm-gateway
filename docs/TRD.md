@@ -38,7 +38,7 @@ A client sends an OpenAI-style `POST /v1/chat/completions` to the **gateway endp
 | NFR-1 Cost | Actual spend $0.00. No credits, no card, no Unified Billing, Guardrails, Logpush or paid models. No provider keys stored in the Cloudflare gateway and "Unified Billing for third-party providers" off **[V]** (dashboard, 2026-12-07). The `byok_only` field is not settable in the dashboard and its enforcement was not shown (S1a, F6; amendment P5). |
 | NFR-2 Quota safety | Upstream OpenRouter calls ≤ cap (initial 40) per UTC day against OpenRouter's 50. Failed attempts count **[V]**. Hidden retries (Cloudflare or LiteLLM) are off: `num_retries: 0`; Cloudflare `cf-aig-max-attempts: 1` **[TEST S5]**. |
 | NFR-3 Overhead | Gateway-added latency (own code + LiteLLM + loopback) is measured with an instant mock upstream (L1) and reported, no target. |
-| NFR-4 Resources | Must run beside Ollama in 7.9 GB RAM. Report peak RAM during runs; abort a run if available RAM < 1 GB. |
+| NFR-4 Resources | Must run beside Ollama in 7.9 GB RAM. Report peak RAM during runs; abort a run if available RAM < 512 MB (amended from 1 GB, [amendment-m7.md](amendment-m7.md) C9). |
 | NFR-5 Reliability | An error in the quota or budget guard **degrades to T3** (it must never fall through to unguarded upstream calls, NFR-2). Errors in other plugin work (metadata injection, response annotation) fail open and are counted (`policy_errors`). The log write is best-effort and counted (`log_errors`). Restart restores quota counters from SQLite. |
 | NFR-6 Determinism | Same config + same prompts file + same run id → same scenario sequence. Fault injection is scripted, not manual (except the one real "internet off" run). |
 | NFR-7 Portability | Windows 10, PowerShell, Python (3.14.3 installed; fallback 3.12 via `uv` **[TEST S8]**). Third-party Python deps limited to `litellm[proxy]` and `pytest` **[INF]**; harness, mock upstream and report use the standard library. |
@@ -182,6 +182,7 @@ Controls: `.env` git-ignored; `.env.example` has placeholders only; `scripts/che
 - Every run has `mode=mock` or `mode=real`, recorded in each log row. The launcher derives mode, config file and `GATEWAY_DB` from `-Mode` and `-RunId`; mock runs get a fresh DB each, so mock traffic never touches the real day's quota counter.
 - The harness **restarts the gateway for every scenario** with that scenario's overrides (limits, caps, fault targets). A restart also clears the in-memory breakers, so one scenario cannot leak into the next.
 - Mock-mode defaults override the guards: `CLIENT_RPM`, `UPSTREAM_RPM_CAP`, `UPSTREAM_DAILY_CAP` and `BUDGET_USD_DAILY` are set high enough never to trip. Only the scenario that tests a control lowers that one control (X3a lowers `CLIENT_RPM`; X7 lowers `UPSTREAM_DAILY_CAP`; X8 lowers `BUDGET_USD_DAILY`).
+- In mock mode T3 is a second mock server, except in X6 and L2 where it is the real Ollama model; the real T3 is also exercised by S9. Each run's `run.json` says which (`t3`). Reason and numbers: [amendment-m7.md](amendment-m7.md) C10.
 - Real-mode defaults are the values in §4–6. The harness **paces** real requests at ≤ 8 per minute, below the Cloudflare 15/min and client 30/min limits, because it is not yet known whether Cloudflare's limit counts cache HITs (S10).
 
 | ID | Scenario | Faults injected (per tier) | Expected result | n (mock / real) |
@@ -191,14 +192,14 @@ Controls: `.env` git-ignored; `.env.example` has placeholders only; `scripts/che
 | X2b | Both cloud tiers hang | T1 and T2 hang | T3 serves. The first request pays both timeouts and opens the `path` breaker; later requests are routed around | 10 / — |
 | X3 | Rate-limit hit | (a) `CLIENT_RPM=5`, 12 requests in 10 s, no faults. (b) Mock 429 with `X-RateLimit-*` on T1 and T2 | (a) 5 × 200, 7 × 429. (b) T3 serves, client sees 200 | 12 / — |
 | X4 | Provider outage | Mock 503 on T1 and T2 (variant: closed port) | T3 serves; `path` breaker opens; later requests routed around | 30 / — |
-| X5 | Internet off | T1 and T2 unreachable: (a) refused (`api_base` override to `http://127.0.0.1:9`; the same fault as X4's closed-port variant, reported once), (b) blackhole (`api_base` override to a non-routable address), (c) once by hand in real mode with the adapter disabled | T3 serves; refused vs blackhole latency compared | 10, 10 / 5 |
-| X6 | Total outage | X4 plus Ollama stopped | Clean JSON error within the worst-case budget | 5 / — |
+| X5 | Internet off | T1 and T2 unreachable: (a) refused (`api_base` override to `http://127.0.0.1:9`; the same fault as X4's closed-port variant, reported once), (b) blackhole (`api_base` override to a non-routable address), (c) once by hand in real mode with the adapter disabled (scenario X5c, [manual-runs.md](manual-runs.md)) | T3 serves; refused vs blackhole latency compared | 10, 10 / 5 |
+| X6 | Total outage | X4 plus Ollama stopped (by hand, [manual-runs.md](manual-runs.md)) | Clean JSON error within the worst-case budget | 5 / — |
 | X7 | Quota guard | `UPSTREAM_DAILY_CAP=3`, healthy mock T1, send 8 | 3 served by T1, then T3; 0 further upstream calls | 8 / — |
 | X8 | Budget guard | Tiny `BUDGET_USD_DAILY`, healthy mock T1 | Trips within the first requests; then T3 | 8 / — |
 | X9 | Cache | Healthy real T1; 10 unique prompts (each carries a nonce derived from the run id, so an earlier run's cache entries cannot turn a MISS into a HIT) × 4 sequential sends, paced | Per prompt: MISS then 3 HIT; 10 upstream calls in total | — / 40 |
-| X10 | Recovery | X4 fault removed | After `BREAKER_S` the probe returns traffic to T1; recovery time reported | 5 / — |
+| X10 | Recovery | X4 fault removed (one gateway start: 2 requests in the outage, then one request every 5 s until T1 serves, then 2 more) | After `BREAKER_S` the probe returns traffic to T1; recovery time is measured from the fault's removal and must not exceed `BREAKER_S` + the probe interval + 5 s | 2 + probes + 2 / — |
 
-**Load tests.** L1 gateway overhead: healthy instant mock T1, n = 200, concurrency 4, guards off. L2 T3 sustained: n = 30, concurrency 1 then 2 (2-core CPU). L3 mixed under fault: mock T1 returns 500 for 30% of requests, T2 and T3 healthy, n = 200, run once with fallbacks off (error rate before) and once on (after). L4 cache across days: X9 repeated.
+**Load tests.** L1 gateway overhead: healthy instant mock T1, n = 200 sent (the first 10 discarded as warm-up), concurrency 4, guards off. L2 T3 sustained: n = 30, concurrency 1 then 2 (2-core CPU). L3 mixed under fault: mock T1 returns 500 for 30% of requests, T2 and T3 healthy, n = 200, run once with fallbacks off (error rate before; `disable_fallbacks: true` in the request body) and once on (after). L4 cache across days: X9 repeated.
 
 **Quota plan.** Real upstream calls ≤ 40 per day, with ≥ 10 margin. Spikes cost about S1a 2, S1b 1, S2 5 (includes an error-not-cached check), S3 5 (the rest on mock), S5 8, S10a 3, S10b 2 ≈ 26 and fit one or two days (S5's reset-boundary reading spans 00:00 UTC). X1 real (≤ 6 attempts) and X9 real (10 calls) fit a second day. Phase 3 real-path runs span several days; each report states that day's upstream-call count.
 

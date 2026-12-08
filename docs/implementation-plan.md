@@ -174,14 +174,23 @@ Spike order follows TRD §11 as amended by P1 (§7): S1 is split into S1a (strai
 - X1 real: the harness sets `OPENROUTER_API_KEY` to a dummy value in the gateway's child process only; `.env` is never edited.
 - Run all mock scenarios first; then real-path X1 (3 requests) and X9 (40 requests, paced) on the day's quota.
 - X9 prompts carry a nonce derived from the run id (so NFR-6 determinism holds), because Cloudflare's cache (TTL 3600 s) would otherwise turn a later run's MISS into a HIT. L4 (cache across days) is the M8 repeats of X9; it needs no extra calls.
-- The harness aborts a run if free RAM drops below 1 GB (NFR-4) and records peak RAM.
+- The harness aborts a run if available RAM drops below 512 MB (NFR-4, amended from 1 GB: [amendment-m7.md](amendment-m7.md) C9) and records peak RAM.
 - X5c, the manual adapter-off run, documented step by step; one manual click. It costs 0 quota: nothing leaves the machine.
+
+**Progress (2026-12-07)**
+- Built and unit-tested (318 passed, 15 skipped): `harness/faults.py`, `harness/scenarios.py` (X1 to X5, X7 to X10 in mock mode; X1r and X9 real), `harness/load.py` (L1 to L3), the launcher switch `-InvalidProviderKey`. The checks were mutation-tested. Spec gaps and decisions: [amendment-m7.md](amendment-m7.md) (approved and applied 2026-12-07).
+- Mock runs that completed, all PASS (mock, `n` = requests sent): X1 `x1-mock-002` (30), X2 `x2-mock-002` (20), X2v `x2v-mock-001` (10), X2b `x2b-mock-001` (10), X3a `x3a-mock-001` (12), X3b `x3b-mock-002` (12), X4 `x4-mock-002` (30), X5a `x5a-mock-001` (10), X5b `x5b-mock-001` (10), X7 `x7-mock-001` (8), X8 `x8-mock-001` (8), X10 `x10-mock-001` (17; T1 served again 60.1 s after the fault was removed, `BREAKER_S` 60), L1 `l1-mock-002` (200: 10 warm-up discarded, 190 measured; client-reported gateway overhead p50 56 ms, p95 111 ms), L3 `l3off-mock-001` and `l3on-mock-001` (200 each: 60 of 200 requests failed with fallbacks off, 0 with them on). Runs from X1 to X10 other than X2, X2v and X3a used a mock T3 ([amendment-m7.md](amendment-m7.md) C10); each `run.json` says which.
+- First-request failover times measured (mock): refused connection (X5a) 8,929 ms, blackhole (X5b) 41,441 ms, both hanging (X2b) 40,999 ms, one hanging tier (X2) about 20.2 s per request. A refused connection is not instant on this Windows host: both cloud tiers were tried before T3 served, so the 2 s fast-fail target (PRD §5) holds for a 500 (X2v, max 347 ms) but not for a refused port. Reported, not tuned.
+- Stopped by the RAM floor, no verdict (never judged): `l1-mock-001` (793 MB at start) and `x2-mock-001` (776 MB after one request) at the then 1 GB floor; `x3b-mock-001` (207 MB) and `x1-mock-001` (457 MB) at 512 MB, with the real T3 model loaded. `x4-mock-001` was stopped by hand and left an empty folder.
+- Real-path runs: X1r `x1r-real-001` PASS (real, n = 3: both cloud tiers answered 401 to the made-up key, T3 served, 2 later requests routed around, 0 counted calls). X9 `x9-real-001` FAIL (real, n = 40): T1 answered 429 on every attempt, T2 served the first 5 requests (MISS, no HIT possible), then timed out 4 times (20 s each), the path breaker opened and 31 requests went to T3; 0 of 10 prompts showed MISS then 3 HITs; the gateway counted 5 calls. X9 `x9-real-002` NOT COMPLETED: T1 was still 429 on the first request, so the run stopped after 1 request (a precondition added after the first run). X9 needs a T1 that answers; it waits for one.
+- L2 `l2-mock-002` PASS (mock, real T3 model, n = 60: 30 at concurrency 1, 30 at 2; all answered 200 by T3). Concurrency 1: p50 2,705 ms, p95 3,099 ms, 0.391 requests/s. Concurrency 2: p50 4,863 ms, p95 6,268 ms, 0.423 requests/s (8% more throughput, about twice the latency: the model is CPU-bound). Minimum available RAM 811 MB against the 512 MB floor. A first attempt, `l2-mock-001`, stopped at 496 MB, no verdict.
+- Not run yet: X6 and X5c (need a manual step, [manual-runs.md](manual-runs.md)) and X9 (T1 rate limited upstream). The gateway's counter and OpenRouter's counter both read 20 (cap 40) for 2026-12-07.
 
 **Done**
 - [ ] Each scenario runs from one documented command and writes its results folder.
 - [ ] Every scenario has an explicit PASS or FAIL against its expected tier; failures are listed as findings, not fixed away.
-- [ ] Mock and real results are never mixed in one table.
-- [ ] Real quota used and cap compliance confirmed from `quota_state` and the ledger.
+- [x] Mock and real results are never mixed in one table. *Every run id, `run.json` and verdict carries its mode; mock and real runs have separate folders.*
+- [x] Real quota used and cap compliance confirmed from `quota_state` and the ledger. *20 of 40 on 2026-12-07; OpenRouter's own counter read 20 (spikes.md ledger).*
 
 **Fallback:** Ollama will not stop or restart cleanly from script → manual stop for X6, documented. A scenario cannot be automated → documented manual procedure with the same pass criteria.
 
