@@ -133,7 +133,7 @@ Standard library only, binds `127.0.0.1` and nothing else, so the admin endpoint
 
 | Item | Decided by | Changes |
 |---|---|---|
-| Does the free-model counter reset at 00:00 UTC | S5: one read of `/api/v1/key` after 00:05 UTC, 0 calls | section 4, the guard's day rollover |
+| Does the free-model counter reset at 00:00 UTC | Partly answered: read 0 at 03:58 UTC on 2026-12-08 after 20 the day before, so not a rolling window; the exact time is not pinned (a read between 00:00 and 00:05 UTC would). 0 calls | section 4, the guard's day rollover (the UTC-day key is consistent with the reading) |
 | Do T1 and T2 share the 50/day; does OpenRouter's enforcement at 50 use the displayed counter; does a timed-out call count | not shown: needs a T1 200, reaching the limit, and a real timeout | section 4 counting rule (a call with no HTTP response counts 0 today, which may undercount a hung call OpenRouter did receive) |
 | Does the A9 marker keep working (seen once, n = 1); a stored per-attempt failure class would show it directly | Phase 3 real runs; optional schema change (needs approval) | section 4 failure classes |
 | `X-RateLimit-Reset` through LiteLLM; isolating `cf-aig-collect-log-payload` (same client, with and without the header); the `m4b-S1b` metadata filter | Phase 3 or a later spike | section 2 tags |
