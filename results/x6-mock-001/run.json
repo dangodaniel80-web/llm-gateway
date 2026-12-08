@@ -1,0 +1,74 @@
+{
+  "run_id": "x6-mock-001",
+  "scenario": "X6",
+  "title": "Total outage: 503 on T1 and T2, Ollama stopped by hand",
+  "mode": "mock",
+  "harness": "m7-1",
+  "started_utc": "2026-12-08T04:26:20+00:00",
+  "finished_utc": "2026-12-08T04:27:18+00:00",
+  "duration_s": 57.8,
+  "n_sent": 5,
+  "git": {
+    "commit": "2974a41d8c438412ea922876d22b9e1a5c535a9c",
+    "dirty": false
+  },
+  "config_hash": "600914c1efc8",
+  "env_overrides": {
+    "CLIENT_RPM": "100000",
+    "UPSTREAM_RPM_CAP": "100000",
+    "UPSTREAM_DAILY_CAP": "100000",
+    "BUDGET_USD_DAILY": "100000"
+  },
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "X6",
+      "n": 5,
+      "faults": [
+        [
+          "t1",
+          "503",
+          null
+        ],
+        [
+          "t2",
+          "503",
+          null
+        ]
+      ],
+      "repeat": 1,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {},
+      "require_tiers": []
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1724
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 1050,
+    "peak_used_mb": 7022
+  },
+  "t3": "ollama",
+  "mock_requests_seen": {
+    "t1": {
+      "total": 1,
+      "503": 1
+    },
+    "t2": {
+      "total": 1,
+      "503": 1
+    }
+  },
+  "mock_t3_requests_seen": null,
+  "aborted": null
+}

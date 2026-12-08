@@ -1,0 +1,41 @@
+{
+  "run_id": "x6-mock-001",
+  "scenario": "X6",
+  "mode": "mock",
+  "n_sent": 5,
+  "n_rows": 5,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request failed with HTTP 502 or 504 and none was served",
+      "ok": true,
+      "detail": "statuses [502]"
+    },
+    {
+      "name": "the client got the clean JSON error (gateway_unavailable or gateway_timeout)",
+      "ok": true,
+      "detail": "['gateway_unavailable']"
+    },
+    {
+      "name": "every request ended within the worst-case budget (100000 ms)",
+      "ok": true,
+      "detail": "slowest 5513 ms"
+    },
+    {
+      "name": "first request tried T1 and T2, then fell to T3",
+      "ok": true,
+      "detail": "attempts ['T1', 'T2', 'T3']"
+    },
+    {
+      "name": "later requests were routed around (breaker_path), at most 1 probe(s)",
+      "ok": true,
+      "detail": "4 routed around, 0 probe(s) over 20 s"
+    },
+    {
+      "name": "the mock upstream saw 1 request(s) for T1 and 1 for T2",
+      "ok": true,
+      "detail": "saw T1=1, T2=1"
+    }
+  ],
+  "measured": {}
+}
