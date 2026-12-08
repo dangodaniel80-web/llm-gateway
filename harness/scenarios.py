@@ -51,7 +51,7 @@ class Phase:
     probe_max_s: float = 0.0
     concurrency: int = 1              # load tests: requests in flight at once
     body: dict = field(default_factory=dict)  # extra request-body fields (L3 sends disable_fallbacks)
-    require_tier: str = ""            # the first request must be answered by this tier, else the run stops (X9 needs a healthy T1, F4)
+    require_tiers: tuple = ()         # the first request must be answered by one of these tiers, else the run stops; the tier is kept in notes["tier"]
 
 
 @dataclass(frozen=True)
@@ -93,7 +93,7 @@ SCENARIOS: dict[str, Scenario] = {s.id: s for s in (
         Phase("X10-after", 2))),
     Scenario("X1r", "Wrong API key, real path (made-up OpenRouter key)", (Phase("X1r", 3),), mode="real",
              gateway_args=("-InvalidProviderKey",), real_calls=0),
-    Scenario("X9", "Cache: 10 prompts x 4 sends, real T1", (Phase("X9", 10, repeat=4, require_tier="T1"),), mode="real", real_calls=10),
+    Scenario("X9", "Cache: 10 prompts x 4 sends, real path on T1, else T2", (Phase("X9", 10, repeat=4, require_tiers=("T1", "T2")),), mode="real", real_calls=10),
 )}
 
 
@@ -288,7 +288,7 @@ def check_x9(o: Observed) -> list:
         _check("10 distinct prompts, 4 sends each", len(groups) == 10 and all(len(g) == 4 for g in groups.values()), f"{len(groups)} prompts, sends {[len(g) for g in groups.values()]}"),
         _check("each prompt: MISS, then HIT, HIT, HIT", groups and all(g == ["MISS", "HIT", "HIT", "HIT"] for g in groups.values()), f"{sum(g == ['MISS', 'HIT', 'HIT', 'HIT'] for g in groups.values())} of {len(groups)} prompts"),
         _check("10 upstream calls in total (a HIT counts 0, A10)", sum(r["upstream_calls"] for r in rows) == 10, f"{sum(r['upstream_calls'] for r in rows)}; the gateway counter moved by {o.quota_delta}"),
-        _served_by(rows, "T1"),
+        _served_by(rows, o.notes.get("tier") or "T1"),  # the tier that answered the first request (amendment C11)
         _check("the client saw 200 every time", lines and all(l["status"] == 200 for l in lines), ""),
     ]
 
@@ -379,9 +379,11 @@ def _run_phases(sc: Scenario, gw: faults.Gateway, mock: Optional[faults.MockUpst
             for _ in range(ph.repeat):
                 for i in range(ph.n):
                     line = send(ph.label, i if ph.repeat > 1 else counter)
-                    if ph.require_tier and counter == first and line.get("tier") != ph.require_tier:
-                        raise PreconditionFailed(f"{ph.label} needs a healthy {ph.require_tier}, but its first request was answered by {line.get('tier') or 'no tier'} "
-                                                 f"(failover reason {line.get('failover_reason')}); stopped after 1 request")
+                    if ph.require_tiers and counter == first:
+                        if line.get("tier") not in ph.require_tiers:
+                            raise PreconditionFailed(f"{ph.label} needs its first request answered by {' or '.join(ph.require_tiers)}, but it was answered by "
+                                                     f"{line.get('tier') or 'no tier'} (failover reason {line.get('failover_reason')}); stopped after 1 request")
+                        notes["tier"] = line["tier"]
                     counter += 1
         spans[ph.label] = round(time.monotonic() - started, 2)
 

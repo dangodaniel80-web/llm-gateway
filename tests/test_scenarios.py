@@ -249,18 +249,27 @@ def test_x8_requires_the_budget_to_trip_early_and_hold():
 
 # --- X9 ------------------------------------------------------------------------------------------------------------
 
-def x9_rows(statuses=("MISS", "HIT", "HIT", "HIT")):
+def x9_rows(statuses=("MISS", "HIT", "HIT", "HIT"), tier="T1"):
     rows, i = [], 0
     for _ in range(4):  # round-robin passes: pass 0 is the MISS, the others HIT
         for p in range(10):
             status = statuses[_]
-            rows.append(row(i, "X9", prompt_hash=f"p{p}", tier_served="T1", cache_status=status, upstream_calls=int(status == "MISS")))
+            rows.append(row(i, "X9", prompt_hash=f"p{p}", tier_served=tier, cache_status=status, upstream_calls=int(status == "MISS")))
             i += 1
     return rows
 
 
 def test_x9_passes_for_miss_then_three_hits_and_ten_upstream_calls():
     assert verdict(obs("X9", x9_rows(), quota=10, client={"X9": [{"status": 200}] * 40})) == []
+
+
+def test_x9_judges_the_tier_that_answered_the_first_request():
+    ok = {"X9": [{"status": 200}] * 40}
+    assert verdict(obs("X9", x9_rows(tier="T2"), quota=10, client=ok, notes={"tier": "T2"})) == []
+    assert verdict(obs("X9", x9_rows(tier="T1"), quota=10, client=ok, notes={"tier": "T2"})) == ["every request answered 200 by T2"]
+    mixed = x9_rows(tier="T2")
+    mixed[7]["tier_served"] = "T3"
+    assert verdict(obs("X9", mixed, quota=10, client=ok, notes={"tier": "T2"})) == ["every request answered 200 by T2"]
 
 
 def test_x9_fails_when_a_hit_is_a_miss_or_the_upstream_was_called_too_often():
@@ -294,23 +303,25 @@ def test_x10_fails_without_recovery_or_after_a_late_one():
 
 # --- A phase that needs a healthy tier ---------------------------------------------------------------------------------
 
-def test_a_phase_that_needs_a_healthy_tier_stops_after_one_request_and_otherwise_runs_on(monkeypatch):
+def test_a_phase_that_needs_an_answering_tier_stops_after_one_request_and_otherwise_runs_on(monkeypatch):
     import threading
     import types
     sent = []
-    answer = {"tier": "T2", "failover_reason": "error_429"}
+    answer = {"tier": "T3", "failover_reason": "error_timeout"}
     monkeypatch.setattr(sc.client, "send", lambda *a, **k: sent.append(1) or {"status": 200, "ms": 5, **answer})
-    scn = sc.Scenario("Z", "t", (sc.Phase("Z", 5, repeat=2, require_tier="T1"),))
+    scn = sc.Scenario("Z", "t", (sc.Phase("Z", 5, repeat=2, require_tiers=("T1", "T2")),))
     watch = types.SimpleNamespace(tripped=threading.Event(), min_mb=None, floor_mb=512)
     lines = []
-    with pytest.raises(sc.PreconditionFailed, match="healthy T1.*answered by T2.*error_429"):
+    with pytest.raises(sc.PreconditionFailed, match="T1 or T2.*answered by T3.*error_timeout"):
         sc._run_phases(scn, types.SimpleNamespace(port=1), None, "r1", watch, lines, {}, {})
     assert len(sent) == 1 and len(lines) == 1
-    answer.update(tier="T1", failover_reason=None)
-    lines.clear()
-    sc._run_phases(scn, types.SimpleNamespace(port=1), None, "r1", watch, lines, {}, {})
-    assert len(lines) == 10
-    assert sc.SCENARIOS["X9"].phases[0].require_tier == "T1"
+    for tier in ("T1", "T2"):  # either cloud tier lets the run go on, and the tier is saved for the checks
+        answer.update(tier=tier, failover_reason="error_429" if tier == "T2" else None)
+        lines.clear()
+        notes = {}
+        sc._run_phases(scn, types.SimpleNamespace(port=1), None, "r1", watch, lines, {}, notes)
+        assert len(lines) == 10 and notes["tier"] == tier
+    assert sc.SCENARIOS["X9"].phases[0].require_tiers == ("T1", "T2")
 
 
 # --- Missing data is a failure, not a crash ---------------------------------------------------------------------------
