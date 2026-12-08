@@ -1,0 +1,36 @@
+{
+  "run_id": "x5a-mock-001",
+  "scenario": "X5a",
+  "mode": "mock",
+  "n_sent": 10,
+  "n_rows": 10,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T3",
+      "ok": true,
+      "detail": "10 of 10"
+    },
+    {
+      "name": "first request tried T1 and T2, then fell to T3",
+      "ok": true,
+      "detail": "attempts ['T1', 'T2', 'T3']"
+    },
+    {
+      "name": "later requests were routed around (breaker_path), at most 1 probe(s)",
+      "ok": true,
+      "detail": "9 routed around, 0 probe(s) over 10 s"
+    },
+    {
+      "name": "nothing counted against the quota: a call with no HTTP response counts 0 (A10)",
+      "ok": true,
+      "detail": "counted 0"
+    },
+    {
+      "name": "the first request's failover time is recorded",
+      "ok": true,
+      "detail": "8929 ms (compare X5a with X5b)"
+    }
+  ],
+  "measured": {}
+}

@@ -1,0 +1,71 @@
+{
+  "run_id": "x8-mock-001",
+  "scenario": "X8",
+  "title": "Budget guard: BUDGET_USD_DAILY=0.000001",
+  "mode": "mock",
+  "harness": "m7-1",
+  "started_utc": "2026-12-07T20:45:46+00:00",
+  "finished_utc": "2026-12-07T20:46:14+00:00",
+  "duration_s": 28.2,
+  "n_sent": 8,
+  "git": {
+    "commit": "6ce07046121d17d2bca7164c27e1b134f117e826",
+    "dirty": true
+  },
+  "config_hash": "de5dc95443ca",
+  "env_overrides": {
+    "CLIENT_RPM": "100000",
+    "UPSTREAM_RPM_CAP": "100000",
+    "UPSTREAM_DAILY_CAP": "100000",
+    "BUDGET_USD_DAILY": "0.000001",
+    "T3_MODEL": "openai/mock-t3",
+    "T3_API_BASE": "http://127.0.0.1:64195/t1/v1"
+  },
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "X8",
+      "n": 8,
+      "faults": [],
+      "repeat": 1,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {}
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 2125
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 1437,
+    "peak_used_mb": 6635
+  },
+  "t3": "mock",
+  "mock_requests_seen": {
+    "t1": {
+      "total": 1,
+      "ok": 1
+    },
+    "t2": {
+      "total": 0
+    }
+  },
+  "mock_t3_requests_seen": {
+    "t1": {
+      "total": 7,
+      "ok": 7
+    },
+    "t2": {
+      "total": 0
+    }
+  },
+  "aborted": null
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "l3on-mock-001",
+  "scenario": "L3on",
+  "mode": "mock",
+  "n_sent": 200,
+  "n_rows": 200,
+  "passed": true,
+  "checks": [
+    {
+      "name": "all 200 requests answered 200 (error rate after fallback is 0)",
+      "ok": true,
+      "detail": "200 of 200"
+    },
+    {
+      "name": "every T1 fault was answered by T2, and T3 was not needed",
+      "ok": true,
+      "detail": "60 first attempts failed, the mock fired 60, T2 served 60"
+    },
+    {
+      "name": "error rate before fallback equals the fallbacks-off run's error rate (the fault sequence is seeded)",
+      "ok": true,
+      "detail": "60 of 200 = 0.300 here; the fallbacks-off run (l3off-mock-001) had 60"
+    }
+  ],
+  "measured": {
+    "off_errors": 60,
+    "off_run": "l3off-mock-001"
+  }
+}

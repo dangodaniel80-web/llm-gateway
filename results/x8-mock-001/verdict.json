@@ -1,0 +1,31 @@
+{
+  "run_id": "x8-mock-001",
+  "scenario": "X8",
+  "mode": "mock",
+  "n_sent": 8,
+  "n_rows": 8,
+  "passed": true,
+  "checks": [
+    {
+      "name": "the budget tripped within the first 3 requests",
+      "ok": true,
+      "detail": "first routed-around request: 2"
+    },
+    {
+      "name": "requests before the trip were served by T1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every later request was routed around (budget) and served by T3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the mock upstream saw 1 request(s) for T1 and 0 for T2",
+      "ok": true,
+      "detail": "saw 1 and 0"
+    }
+  ],
+  "measured": {}
+}

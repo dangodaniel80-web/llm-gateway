@@ -1,0 +1,36 @@
+{
+  "run_id": "x2b-mock-001",
+  "scenario": "X2b",
+  "mode": "mock",
+  "n_sent": 10,
+  "n_rows": 10,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T3",
+      "ok": true,
+      "detail": "10 of 10"
+    },
+    {
+      "name": "first request tried T1 and T2, then fell to T3",
+      "ok": true,
+      "detail": "attempts ['T1', 'T2', 'T3']"
+    },
+    {
+      "name": "later requests were routed around (breaker_path), at most 1 probe(s)",
+      "ok": true,
+      "detail": "9 routed around, 0 probe(s) over 43 s"
+    },
+    {
+      "name": "the mock upstream saw 1 request(s) for T1 and 1 for T2",
+      "ok": true,
+      "detail": "saw T1=1, T2=1"
+    },
+    {
+      "name": "the first request paid both timeouts",
+      "ok": true,
+      "detail": "failover 40999 ms, both timeouts together are at least 36000 ms"
+    }
+  ],
+  "measured": {}
+}

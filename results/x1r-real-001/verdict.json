@@ -1,0 +1,31 @@
+{
+  "run_id": "x1r-real-001",
+  "scenario": "X1r",
+  "mode": "real",
+  "n_sent": 3,
+  "n_rows": 3,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T3",
+      "ok": true,
+      "detail": "3 of 3"
+    },
+    {
+      "name": "first request tried T1 and T2, then fell to T3",
+      "ok": true,
+      "detail": "attempts ['T1', 'T2', 'T3']"
+    },
+    {
+      "name": "later requests were routed around (breaker_account), at most 1 probe(s)",
+      "ok": true,
+      "detail": "2 routed around, 0 probe(s) over 35 s"
+    },
+    {
+      "name": "a 401 counts nothing against the quota (A10)",
+      "ok": true,
+      "detail": "counted 0"
+    }
+  ],
+  "measured": {}
+}

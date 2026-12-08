@@ -1,0 +1,49 @@
+{
+  "run_id": "x10-mock-001",
+  "scenario": "X10",
+  "mode": "mock",
+  "n_sent": 17,
+  "n_rows": 17,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T3",
+      "ok": true,
+      "detail": "2 of 2"
+    },
+    {
+      "name": "the outage opened the path breaker",
+      "ok": true,
+      "detail": "breaker ['path=open,account=closed', 'path=open,account=closed']"
+    },
+    {
+      "name": "T1 served again within 70 s of the fault being removed",
+      "ok": true,
+      "detail": "recovery time 60.1 s (BREAKER_S 60, probes every 5 s)"
+    },
+    {
+      "name": "until then requests were routed around and served by T3",
+      "ok": true,
+      "detail": "12 request(s)"
+    },
+    {
+      "name": "every request answered 200 by T1",
+      "ok": true,
+      "detail": "2 of 2"
+    },
+    {
+      "name": "after recovery nothing is routed around",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no request failed",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "measured": {
+    "probe_every_s": 5.0,
+    "recovery_s": 60.1
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "report_version": 1,
+  "run_id": "x1r-real-001",
+  "mode": "real",
+  "n_requests": 3,
+  "first_ts_utc": "2026-12-07T21:25:47.827Z",
+  "last_ts_utc": "2026-12-07T21:26:23.266Z",
+  "models_served": {
+    "T1": {},
+    "T2": {},
+    "T3": {
+      "ollama_chat/qwen2.5-coder:1.5b": 3
+    }
+  },
+  "slo": {
+    "successes": 3,
+    "intentional_rejects": 0,
+    "availability": {
+      "value": 1.0,
+      "n": 3
+    },
+    "error_rate_after_fallback": {
+      "value": 0.0,
+      "n": 3
+    },
+    "error_rate_before_fallback": {
+      "value": 1.0,
+      "n": 1
+    }
+  },
+  "tier_mix": {
+    "T3": 3
+  },
+  "error_classes": {},
+  "failover_reasons": {
+    "error_401": 1
+  },
+  "routed_around": {
+    "n": 2,
+    "by_reason": {
+      "breaker_account": 2
+    }
+  },
+  "latency_ms": {
+    "served": {
+      "n": 3,
+      "p50": 3962,
+      "p95": null,
+      "max": 27828
+    },
+    "by_tier": {
+      "T1": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "T2": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "T3": {
+        "n": 3,
+        "p50": 3962,
+        "p95": null,
+        "max": 27828
+      }
+    },
+    "by_cache": {
+      "HIT": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "MISS": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "t3_cold_flag": "not recorded (amendment A7): T3 rows are pooled",
+    "t3_warm": null,
+    "t3_cold": null
+  },
+  "cache": {
+    "status_counts": {
+      "NA": 3
+    },
+    "hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0
+    },
+    "repeat_hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0,
+      "ttl_s": 3600.0
+    }
+  },
+  "cost": {
+    "n": 3,
+    "actual_usd_per_1000": 0.0,
+    "hypothetical_usd_per_1000": 0.0,
+    "hypothetical_avoided_by_cache_usd": 0,
+    "reference_price": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "prompt_usd_per_token": 9e-08,
+      "completion_usd_per_token": 2.7e-07,
+      "date": "2026-12-07"
+    }
+  },
+  "failover": {
+    "requests_with_a_failed_attempt": 1,
+    "served_after_failure": 1,
+    "not_served": 0,
+    "failover_ms_by_scenario": {
+      "X1r": {
+        "n": 1,
+        "p50": 1943,
+        "p95": null,
+        "max": 1943
+      }
+    },
+    "routed_around_not_included": 2
+  },
+  "quota": {
+    "upstream_calls": 0,
+    "per_100_requests": 0.0,
+    "quota_used_after_max": 20
+  },
+  "reconciliation": {
+    "rows": 3,
+    "cloudflare_entries_expected": 2,
+    "client_log": 3,
+    "client_lines_without_request_id": 0,
+    "missing_in_database": [],
+    "missing_in_database_count": 0,
+    "rows_not_in_client_log": 0,
+    "consistent": true
+  },
+  "gateway_overhead": {
+    "X1r": {
+      "n": 3,
+      "p50": 117,
+      "p95": null,
+      "max": 1788
+    }
+  },
+  "absorbed_errors": {
+    "recorded": true,
+    "run": {
+      "policy_errors": 0,
+      "log_errors": 0
+    },
+    "not_tied_to_a_run": {
+      "policy_errors": 0,
+      "log_errors": 0
+    }
+  }
+}

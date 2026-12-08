@@ -1,0 +1,72 @@
+{
+  "run_id": "l2-mock-002",
+  "scenario": "L2",
+  "title": "T3 sustained: 30 requests at concurrency 1, then 30 at 2",
+  "mode": "mock",
+  "harness": "m7-1",
+  "started_utc": "2026-12-07T21:30:49+00:00",
+  "finished_utc": "2026-12-07T21:33:40+00:00",
+  "duration_s": 170.6,
+  "n_sent": 60,
+  "git": {
+    "commit": "6ce07046121d17d2bca7164c27e1b134f117e826",
+    "dirty": true
+  },
+  "config_hash": "a0806833cb23",
+  "env_overrides": {
+    "CLIENT_RPM": "100000",
+    "UPSTREAM_RPM_CAP": "100000",
+    "UPSTREAM_DAILY_CAP": "0",
+    "BUDGET_USD_DAILY": "100000"
+  },
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "L2-c1",
+      "n": 30,
+      "faults": [],
+      "repeat": 1,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {},
+      "require_tier": ""
+    },
+    {
+      "label": "L2-c2",
+      "n": 30,
+      "faults": [],
+      "repeat": 1,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 2,
+      "body": {},
+      "require_tier": ""
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1512
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 811,
+    "peak_used_mb": 7261
+  },
+  "t3": "ollama",
+  "mock_requests_seen": {
+    "t1": {
+      "total": 0
+    },
+    "t2": {
+      "total": 0
+    }
+  },
+  "mock_t3_requests_seen": null,
+  "aborted": null
+}

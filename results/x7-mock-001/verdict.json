@@ -1,0 +1,31 @@
+{
+  "run_id": "x7-mock-001",
+  "scenario": "X7",
+  "mode": "mock",
+  "n_sent": 8,
+  "n_rows": 8,
+  "passed": true,
+  "checks": [
+    {
+      "name": "the first 3 requests were served by T1",
+      "ok": true,
+      "detail": "['T1', 'T1', 'T1']"
+    },
+    {
+      "name": "requests 4 to 8 were routed around (quota_cap) and served by T3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the mock upstream saw 3 request(s) for T1 and 0 for T2",
+      "ok": true,
+      "detail": "saw T1=3, T2=0"
+    },
+    {
+      "name": "the gateway counted 3 upstream calls",
+      "ok": true,
+      "detail": "counted 3"
+    }
+  ],
+  "measured": {}
+}

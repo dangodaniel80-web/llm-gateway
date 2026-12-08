@@ -1,0 +1,170 @@
+{
+  "report_version": 1,
+  "run_id": "x9-real-001",
+  "mode": "real",
+  "n_requests": 40,
+  "first_ts_utc": "2026-12-07T20:48:53.389Z",
+  "last_ts_utc": "2026-12-07T20:56:23.534Z",
+  "models_served": {
+    "T1": {},
+    "T2": {
+      "nvidia/nemotron-3.5-lightning:free": 5
+    },
+    "T3": {
+      "ollama_chat/qwen2.5-coder:1.5b": 35
+    }
+  },
+  "slo": {
+    "successes": 40,
+    "intentional_rejects": 0,
+    "availability": {
+      "value": 1.0,
+      "n": 40
+    },
+    "error_rate_after_fallback": {
+      "value": 0.0,
+      "n": 40
+    },
+    "error_rate_before_fallback": {
+      "value": 1.0,
+      "n": 9
+    }
+  },
+  "tier_mix": {
+    "T2": 5,
+    "T3": 35
+  },
+  "error_classes": {},
+  "failover_reasons": {
+    "error_429": 5,
+    "error_timeout": 4
+  },
+  "routed_around": {
+    "n": 31,
+    "by_reason": {
+      "breaker_path": 31
+    }
+  },
+  "latency_ms": {
+    "served": {
+      "n": 40,
+      "p50": 2637,
+      "p95": 44252,
+      "max": 54291
+    },
+    "by_tier": {
+      "T1": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "T2": {
+        "n": 5,
+        "p50": 2167,
+        "p95": null,
+        "max": 3685
+      },
+      "T3": {
+        "n": 35,
+        "p50": 2746,
+        "p95": 45280,
+        "max": 54291
+      }
+    },
+    "by_cache": {
+      "HIT": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "MISS": {
+        "n": 5,
+        "p50": 2167,
+        "p95": null,
+        "max": 3685
+      }
+    },
+    "t3_cold_flag": "not recorded (amendment A7): T3 rows are pooled",
+    "t3_warm": null,
+    "t3_cold": null
+  },
+  "cache": {
+    "status_counts": {
+      "MISS": 5,
+      "NA": 35
+    },
+    "hit_rate": {
+      "value": 0.0,
+      "hits": 0,
+      "n": 5
+    },
+    "repeat_hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0,
+      "ttl_s": 3600.0
+    }
+  },
+  "cost": {
+    "n": 40,
+    "actual_usd_per_1000": 0.0,
+    "hypothetical_usd_per_1000": 0.001447,
+    "hypothetical_avoided_by_cache_usd": 0,
+    "reference_price": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "prompt_usd_per_token": 9e-08,
+      "completion_usd_per_token": 2.7e-07,
+      "date": "2026-12-07"
+    }
+  },
+  "failover": {
+    "requests_with_a_failed_attempt": 9,
+    "served_after_failure": 9,
+    "not_served": 0,
+    "failover_ms_by_scenario": {
+      "X9": {
+        "n": 9,
+        "p50": 1775,
+        "p95": null,
+        "max": 41645
+      }
+    },
+    "routed_around_not_included": 31
+  },
+  "quota": {
+    "upstream_calls": 5,
+    "per_100_requests": 12.5,
+    "quota_used_after_max": 19
+  },
+  "reconciliation": {
+    "rows": 40,
+    "cloudflare_entries_expected": 10,
+    "client_log": 40,
+    "client_lines_without_request_id": 0,
+    "missing_in_database": [],
+    "missing_in_database_count": 0,
+    "rows_not_in_client_log": 0,
+    "consistent": true
+  },
+  "gateway_overhead": {
+    "X9": {
+      "n": 40,
+      "p50": 104,
+      "p95": 21118,
+      "max": 21293
+    }
+  },
+  "absorbed_errors": {
+    "recorded": true,
+    "run": {
+      "policy_errors": 0,
+      "log_errors": 0
+    },
+    "not_tied_to_a_run": {
+      "policy_errors": 0,
+      "log_errors": 0
+    }
+  }
+}

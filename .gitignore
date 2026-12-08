@@ -18,6 +18,8 @@ data/
 # Local-only notes, never committed
 private/
 
-# Results: only summary.json per run is committed
+# Results: summary.json, run.json and verdict.json per run are committed; raw exports are not
 results/*/*
 !results/*/summary.json
+!results/*/run.json
+!results/*/verdict.json

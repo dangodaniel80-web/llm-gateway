@@ -1,0 +1,41 @@
+{
+  "run_id": "x3a-mock-001",
+  "scenario": "X3a",
+  "mode": "mock",
+  "n_sent": 12,
+  "n_rows": 12,
+  "passed": true,
+  "checks": [
+    {
+      "name": "5 requests answered 200, then 7 answered 429",
+      "ok": true,
+      "detail": "statuses [200, 200, 200, 200, 200, 429, 429, 429, 429, 429, 429, 429]"
+    },
+    {
+      "name": "all 12 were sent within 10 s",
+      "ok": true,
+      "detail": "1.1 s"
+    },
+    {
+      "name": "every 429 carries Retry-After",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the 7 rejects are logged as intentional rate_limited",
+      "ok": true,
+      "detail": "7 rows"
+    },
+    {
+      "name": "the 5 accepted requests were served by T1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the mock upstream saw 5 request(s) for T1 and 0 for T2",
+      "ok": true,
+      "detail": "saw T1=5, T2=0"
+    }
+  ],
+  "measured": {}
+}

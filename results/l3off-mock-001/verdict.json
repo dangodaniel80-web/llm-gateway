@@ -1,0 +1,36 @@
+{
+  "run_id": "l3off-mock-001",
+  "scenario": "L3off",
+  "mode": "mock",
+  "n_sent": 200,
+  "n_rows": 200,
+  "passed": true,
+  "checks": [
+    {
+      "name": "200 requests sent",
+      "ok": true,
+      "detail": "200 sent, 200 rows"
+    },
+    {
+      "name": "T2 was never called (fallbacks are off)",
+      "ok": true,
+      "detail": "T2 saw 0"
+    },
+    {
+      "name": "every T1 fault reached the client as an error",
+      "ok": true,
+      "detail": "60 errors, the mock fired 60"
+    },
+    {
+      "name": "every other request was served by T1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "error rate with fallbacks off (reported; the configured fault share is 0.3)",
+      "ok": true,
+      "detail": "60 of 200 = 0.300"
+    }
+  ],
+  "measured": {}
+}

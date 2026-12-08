@@ -1,0 +1,31 @@
+{
+  "run_id": "l2-mock-002",
+  "scenario": "L2",
+  "mode": "mock",
+  "n_sent": 60,
+  "n_rows": 60,
+  "passed": true,
+  "checks": [
+    {
+      "name": "concurrency 1: 30 requests, all routed straight to T3 (quota_cap) and answered 200",
+      "ok": true,
+      "detail": "30 of 30 succeeded"
+    },
+    {
+      "name": "concurrency 1: latency ms and throughput (reported only)",
+      "ok": true,
+      "detail": "n=30  p50=2705  p95=3099  max=3451; 0.391 requests/s over 76.7 s"
+    },
+    {
+      "name": "concurrency 2: 30 requests, all routed straight to T3 (quota_cap) and answered 200",
+      "ok": true,
+      "detail": "30 of 30 succeeded"
+    },
+    {
+      "name": "concurrency 2: latency ms and throughput (reported only)",
+      "ok": true,
+      "detail": "n=30  p50=4863  p95=6268  max=6911; 0.423 requests/s over 70.9 s"
+    }
+  ],
+  "measured": {}
+}

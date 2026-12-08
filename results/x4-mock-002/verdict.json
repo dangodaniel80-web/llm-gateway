@@ -1,0 +1,31 @@
+{
+  "run_id": "x4-mock-002",
+  "scenario": "X4",
+  "mode": "mock",
+  "n_sent": 30,
+  "n_rows": 30,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T3",
+      "ok": true,
+      "detail": "30 of 30"
+    },
+    {
+      "name": "first request tried T1 and T2, then fell to T3",
+      "ok": true,
+      "detail": "attempts ['T1', 'T2', 'T3']"
+    },
+    {
+      "name": "later requests were routed around (breaker_path), at most 1 probe(s)",
+      "ok": true,
+      "detail": "29 routed around, 0 probe(s) over 2 s"
+    },
+    {
+      "name": "the mock upstream saw 1 request(s) for T1 and 1 for T2",
+      "ok": true,
+      "detail": "saw T1=1, T2=1"
+    }
+  ],
+  "measured": {}
+}

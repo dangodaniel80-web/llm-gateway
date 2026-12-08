@@ -1,0 +1,72 @@
+{
+  "run_id": "l3on-mock-001",
+  "scenario": "L3on",
+  "title": "T1 fails 30%, fallbacks on",
+  "mode": "mock",
+  "harness": "m7-1",
+  "started_utc": "2026-12-07T19:46:09+00:00",
+  "finished_utc": "2026-12-07T19:46:43+00:00",
+  "duration_s": 33.5,
+  "n_sent": 200,
+  "git": {
+    "commit": "6ce07046121d17d2bca7164c27e1b134f117e826",
+    "dirty": true
+  },
+  "config_hash": "600914c1efc8",
+  "pinned_models": {
+    "T1_MODEL": "openrouter/google/gemma-4-26b-a4b-it:free",
+    "T2_MODEL": "openrouter/nvidia/nemotron-3.5-lightning:free",
+    "T3_MODEL": "ollama_chat/qwen2.5-coder:1.5b"
+  },
+  "env_overrides": {
+    "CLIENT_RPM": "100000",
+    "UPSTREAM_RPM_CAP": "100000",
+    "UPSTREAM_DAILY_CAP": "100000",
+    "BUDGET_USD_DAILY": "100000"
+  },
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "L3on",
+      "n": 200,
+      "faults": [
+        [
+          "t1",
+          "flaky",
+          0.3
+        ]
+      ],
+      "repeat": 1,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {}
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1896
+  },
+  "ram": {
+    "floor_mb": 1024,
+    "min_available_mb": 1226,
+    "peak_used_mb": 6846
+  },
+  "mock_requests_seen": {
+    "t1": {
+      "total": 200,
+      "500": 60,
+      "ok": 140
+    },
+    "t2": {
+      "total": 60,
+      "ok": 60
+    }
+  },
+  "aborted": null
+}

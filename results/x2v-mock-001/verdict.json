@@ -1,0 +1,31 @@
+{
+  "run_id": "x2v-mock-001",
+  "scenario": "X2v",
+  "mode": "mock",
+  "n_sent": 10,
+  "n_rows": 10,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T2",
+      "ok": true,
+      "detail": "10 of 10"
+    },
+    {
+      "name": "no breaker opened and nothing was routed around",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failover on a fast-fail error takes at most 2000 ms (PRD 5)",
+      "ok": true,
+      "detail": "max 347 ms"
+    },
+    {
+      "name": "the mock upstream saw 10 request(s) for T1 and 10 for T2",
+      "ok": true,
+      "detail": "saw T1=10, T2=10"
+    }
+  ],
+  "measured": {}
+}

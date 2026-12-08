@@ -1,0 +1,36 @@
+{
+  "run_id": "l1-mock-002",
+  "scenario": "L1",
+  "mode": "mock",
+  "n_sent": 200,
+  "n_rows": 200,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T1",
+      "ok": true,
+      "detail": "200 rows"
+    },
+    {
+      "name": "10 warm-up requests discarded, 190 measured",
+      "ok": true,
+      "detail": "10 and 190"
+    },
+    {
+      "name": "every measured response reported its overhead",
+      "ok": true,
+      "detail": "190 of 190"
+    },
+    {
+      "name": "gateway overhead, ms (client-reported x-litellm-overhead-duration-ms; reported only, NFR-3)",
+      "ok": true,
+      "detail": "n=190  p50=56  p95=111  max=246"
+    },
+    {
+      "name": "client round trip, ms (reported only)",
+      "ok": true,
+      "detail": "n=190  p50=145  p95=321  max=401"
+    }
+  ],
+  "measured": {}
+}

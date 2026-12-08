@@ -1,0 +1,36 @@
+{
+  "run_id": "x2-mock-002",
+  "scenario": "X2",
+  "mode": "mock",
+  "n_sent": 20,
+  "n_rows": 20,
+  "passed": true,
+  "checks": [
+    {
+      "name": "every request answered 200 by T2",
+      "ok": true,
+      "detail": "20 of 20"
+    },
+    {
+      "name": "T1 was tried first on every request, and no request was routed around",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no breaker opened",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failover time is about the T1 timeout (20000 ms)",
+      "ok": true,
+      "detail": "min 20068, max 20808 ms"
+    },
+    {
+      "name": "the mock upstream saw 20 request(s) for T1 and 20 for T2",
+      "ok": true,
+      "detail": "saw T1=20, T2=20"
+    }
+  ],
+  "measured": {}
+}

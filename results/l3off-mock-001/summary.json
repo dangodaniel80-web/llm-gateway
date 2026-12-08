@@ -1,0 +1,159 @@
+{
+  "report_version": 1,
+  "run_id": "l3off-mock-001",
+  "mode": "mock",
+  "n_requests": 200,
+  "first_ts_utc": "2026-12-07T19:45:57.654Z",
+  "last_ts_utc": "2026-12-07T19:46:08.774Z",
+  "models_served": {
+    "T1": {
+      "google/gemma-4-26b-a4b-it:free": 140
+    },
+    "T2": {},
+    "T3": {}
+  },
+  "slo": {
+    "successes": 140,
+    "intentional_rejects": 0,
+    "availability": {
+      "value": 0.7,
+      "n": 200
+    },
+    "error_rate_after_fallback": {
+      "value": 0.3,
+      "n": 200
+    },
+    "error_rate_before_fallback": {
+      "value": 0.3,
+      "n": 200
+    }
+  },
+  "tier_mix": {
+    "none": 60,
+    "T1": 140
+  },
+  "error_classes": {
+    "model": 60
+  },
+  "failover_reasons": {
+    "error_500": 60
+  },
+  "routed_around": {
+    "n": 0,
+    "by_reason": {}
+  },
+  "latency_ms": {
+    "served": {
+      "n": 140,
+      "p50": 16,
+      "p95": 24,
+      "max": 28
+    },
+    "by_tier": {
+      "T1": {
+        "n": 140,
+        "p50": 16,
+        "p95": 24,
+        "max": 28
+      },
+      "T2": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "T3": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "by_cache": {
+      "HIT": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "MISS": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "t3_cold_flag": "not recorded (amendment A7): T3 rows are pooled",
+    "t3_warm": null,
+    "t3_cold": null
+  },
+  "cache": {
+    "status_counts": {
+      "NA": 200
+    },
+    "hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0
+    },
+    "repeat_hit_rate": {
+      "value": null,
+      "hits": 0,
+      "n": 0,
+      "ttl_s": 3600.0
+    }
+  },
+  "cost": {
+    "n": 200,
+    "actual_usd_per_1000": 0.0,
+    "hypothetical_usd_per_1000": 0.001374,
+    "hypothetical_avoided_by_cache_usd": 0,
+    "reference_price": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "prompt_usd_per_token": 9e-08,
+      "completion_usd_per_token": 2.7e-07,
+      "date": "2026-12-07"
+    }
+  },
+  "failover": {
+    "requests_with_a_failed_attempt": 60,
+    "served_after_failure": 0,
+    "not_served": 60,
+    "failover_ms_by_scenario": {},
+    "routed_around_not_included": 0
+  },
+  "quota": {
+    "upstream_calls": 140,
+    "per_100_requests": 70.0,
+    "quota_used_after_max": 140
+  },
+  "reconciliation": {
+    "rows": 200,
+    "cloudflare_entries_expected": null,
+    "client_log": 200,
+    "client_lines_without_request_id": 0,
+    "missing_in_database": [],
+    "missing_in_database_count": 0,
+    "rows_not_in_client_log": 0,
+    "consistent": true
+  },
+  "gateway_overhead": {
+    "L3off": {
+      "n": 140,
+      "p50": 18,
+      "p95": 28,
+      "max": 43
+    }
+  },
+  "absorbed_errors": {
+    "recorded": true,
+    "run": {
+      "policy_errors": 0,
+      "log_errors": 0
+    },
+    "not_tied_to_a_run": {
+      "policy_errors": 0,
+      "log_errors": 0
+    }
+  }
+}

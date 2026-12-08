@@ -1,0 +1,48 @@
+{
+  "run_id": "x9-real-001",
+  "scenario": "X9",
+  "title": "Cache: 10 prompts x 4 sends, real T1",
+  "mode": "real",
+  "harness": "m7-1",
+  "started_utc": "2026-12-07T20:48:30+00:00",
+  "finished_utc": "2026-12-07T20:56:26+00:00",
+  "duration_s": 476.0,
+  "n_sent": 40,
+  "git": {
+    "commit": "6ce07046121d17d2bca7164c27e1b134f117e826",
+    "dirty": true
+  },
+  "config_hash": "debde9ba6bde",
+  "env_overrides": {},
+  "t1_t2_bases": "mock",
+  "gateway_args": [],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "X9",
+      "n": 10,
+      "faults": [],
+      "repeat": 4,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {}
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 2110
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 542,
+    "peak_used_mb": 7530
+  },
+  "t3": "ollama",
+  "mock_requests_seen": null,
+  "mock_t3_requests_seen": null,
+  "aborted": null
+}
