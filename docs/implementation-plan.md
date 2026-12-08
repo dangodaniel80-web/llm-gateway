@@ -198,6 +198,8 @@ Spike order follows TRD §11 as amended by P1 (§7): S1 is split into S1a (strai
 
 ### M8. Phase 3: prove it with real numbers (M)
 
+**Progress (2026-12-08):** `scripts/results_table.py` (tested, `tests/test_results_table.py`) builds the results tables from the committed `verdict.json` and `summary.json` of every run: one row per run with `n`, verdict and the stored figures, mock and real in separate tables, failed checks listed as findings, stopped runs listed apart and never counted. It adds no number of its own. Real repeats, screenshots and the results document are not started. Open question for the repeats: `x9-real-004` (2026-12-08, PASS on T2) is the only passing X9; the plan's three runs would be it plus two more (20 counted calls, not 30), one today and one after the next UTC reset, labelled by day.
+
 **Tasks:** repeat X9 real on three runs, X1 real on two, and mock scenarios at full `n`, across Days R4–R5; collect failover time, error rate before and after, latency with and without cache, hit rate, tokens, spend (actual and hypothetical); execute `docs/screenshots.md` within 7 days of the runs (Cloudflare retention); billing-page check; a results document listing every number with `n`, mode and run id, plus every weakness and failed expectation.
 
 **Done**
