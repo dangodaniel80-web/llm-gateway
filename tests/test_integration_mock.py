@@ -180,6 +180,11 @@ def gw_cap(mocks):
 # --- S3: what the hooks can do ---------------------------------------------------------------------------------
 class TestHooksAndGuards:
 
+    def test_health_never_calls_the_cloud_models(self, gw, clean):
+        a, _ = clean  # /health bypasses the hooks: a call it makes is neither counted nor logged (NFR-2)
+        req = urllib.request.Request(gw.url + "/health", headers={"Authorization": f"Bearer {gw.key}"})
+        urllib.request.urlopen(req, timeout=60).read()
+        assert a.state.stats()["t1"]["total"] == 0 and a.state.stats()["t2"]["total"] == 0
 
     def test_healthy_request(self, gw, clean):
         a, b = clean

@@ -13,6 +13,8 @@ model_list:
         cf-aig-authorization: os.environ/CF_AIG_AUTH_HEADER
         cf-aig-max-attempts: "1"            # no hidden retry at Cloudflare (quota, TRD NFR-2)
         cf-aig-collect-log-payload: "false"  # keep prompt and reply bodies out of Cloudflare's logs
+    model_info:
+      disable_background_health_check: true  # GET /health must not call it: those calls skip the quota guard and the log
   # T2: second choice, same path, reasoning off (spike F3)
   - model_name: gateway-t2
     litellm_params:
@@ -27,6 +29,8 @@ model_list:
       extra_body:
         reasoning:
           enabled: false
+    model_info:
+      disable_background_health_check: true
   # T3: local model. Reached by the fallback chain or by the policy hook rewriting the model name.
   - model_name: gateway-t3
     litellm_params:
@@ -46,3 +50,4 @@ litellm_settings:
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
+  health_check_skip_disabled_background_models: true  # apply the flag above to GET /health too
