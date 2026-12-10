@@ -113,6 +113,15 @@
       "date": "2026-12-07"
     }
   },
+  "tokens": {
+    "n": 40,
+    "prompt": 1576,
+    "completion": 1184,
+    "from_cache_hits": {
+      "prompt": 1182,
+      "completion": 888
+    }
+  },
   "failover": {
     "requests_with_a_failed_attempt": 40,
     "served_after_failure": 40,

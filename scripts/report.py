@@ -47,6 +47,10 @@ def ratio(num: float, den: float, places: int = 6) -> Optional[float]:
     return round(num / den, places) if den else None
 
 
+def token_sum(rows: list[dict]) -> dict:
+    return {"prompt": sum(r["prompt_tokens"] for r in rows), "completion": sum(r["completion_tokens"] for r in rows)}
+
+
 def attempts_of(row: dict) -> list[dict]:
     try:
         parsed = json.loads(row["attempts_json"] or "[]")
@@ -126,7 +130,8 @@ def summarize(rows: list[dict], price, client_lines: Optional[list[dict]] = None
     routed = [r for r in rows if r["routed_around"]]
     upstream = sum(r["upstream_calls"] for r in rows)
     used = [r["quota_used_after"] for r in rows if r["quota_used_after"] is not None]
-    hits = sum(r["cache_status"] == "HIT" for r in cacheable)
+    counted = [r for r in rows if r["prompt_tokens"] is not None and r["completion_tokens"] is not None]
+    hits =sum(r["cache_status"] == "HIT" for r in cacheable)
     repeat_hits = sum(r["cache_status"] == "HIT" for r in repeats)
     return {
         "report_version": 1,
@@ -169,6 +174,8 @@ def summarize(rows: list[dict], price, client_lines: Optional[list[dict]] = None
             "reference_price": {"model": price.model, "prompt_usd_per_token": price.prompt_usd_per_token,
                                 "completion_usd_per_token": price.completion_usd_per_token, "date": price.date},
         },
+        # A HIT repeats the cached answer's token counts, so its share is shown apart: the provider did not spend it again.
+        "tokens": {"n": len(counted), **token_sum(counted), "from_cache_hits": token_sum([r for r in counted if r["cache_status"] == "HIT"])},
         "failover": {
             "requests_with_a_failed_attempt": len(failed),
             "served_after_failure": len(recovered),
@@ -256,7 +263,9 @@ def render(s: dict) -> str:
             f"  avoided by cache ${_num(cost['hypothetical_avoided_by_cache_usd'])} hypothetical, for the whole run",
             f"  reference price  {cost['reference_price']['model']}, ${cost['reference_price']['prompt_usd_per_token']} per prompt token, "
             f"${cost['reference_price']['completion_usd_per_token']} per completion token, read {cost['reference_price']['date']}",
-            "", f"Failover time ms (requests with at least one failed attempt: {fo['requests_with_a_failed_attempt']}; "
+            "", f"Tokens (n={s['tokens']['n']} rows with counts): prompt {s['tokens']['prompt']:,}, completion {s['tokens']['completion']:,}; "
+                f"of which cache HITs {s['tokens']['from_cache_hits']['prompt']:,} and {s['tokens']['from_cache_hits']['completion']:,}",
+            "",f"Failover time ms (requests with at least one failed attempt: {fo['requests_with_a_failed_attempt']}; "
                 f"served after failure: {fo['served_after_failure']}; not served: {fo['not_served']})"]
     out += [f"  {name:<14} {_stats(v)}" for name, v in fo["failover_ms_by_scenario"].items()] or ["  none"]
     out += [f"  (routed around, reported separately: {fo['routed_around_not_included']})",

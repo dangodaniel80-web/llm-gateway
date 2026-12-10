@@ -28,6 +28,7 @@ and the full per-run tables are in [results-tables.md](results-tables.md), gener
 | The same, a later run (FAIL) | 9 of 10 prompts MISS then 3 HITs; T1 answered one prompt's second send, so 11 counted calls; hit rate 0.725; all 40 answered | 40 | `x9-real-008` |
 | Latency, HIT against MISS (a T2 answer includes T1's failed try first) | p50 950 ms against 1,874 ms (30 and 10); later run 701 ms against 1,635 ms (29 and 11) | 40 each | `x9-real-004`, `x9-real-008` |
 | Cost per 1,000 requests in those runs | actual $0.00; at T1's reference price $0.002884 and $0.003112 (mostly T2 answers, so not a T2 price) | 40 each | `x9-real-004`, `x9-real-008` |
+| Prompt and completion tokens in those runs (a HIT repeats the cached answer's count) | 1,576 and 1,184, of which HITs 1,182 and 888; later run 1,531 and 1,164, of which HITs 1,114 and 842 | 40 each | `x9-real-004`, `x9-real-008` |
 | Wrong API key, two runs | T3 served every request; 0 counted calls | 3 each | `x1r-real-001`, `x1r-real-002` |
 
 Actual spend is $0.00: OpenRouter's Activity page, read on 2026-12-10 after the last run, showed $0.00 and 60 requests, equal to
@@ -59,4 +60,4 @@ the gateway's counter (20 + 29 + 11); the Cloudflare billing page showed no paym
 ## What is left
 
 One more real cache run (after 00:00 UTC, so it falls on another day), X5c (network adapter disabled, by hand, [manual-runs.md](manual-runs.md)),
-token totals (`report.py` does not report them yet), and a last billing check.
+and a last billing check.

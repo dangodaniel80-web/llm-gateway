@@ -154,6 +154,14 @@ def test_cost_and_quota_figures(summary):
     assert quota["per_100_requests"] == pytest.approx(10 / 26 * 100, abs=1e-4)  # 38.4615
 
 
+def test_token_totals_show_the_cache_share_and_skip_rows_without_counts():
+    rows = fixture_rows()  # every row has 10 prompt and 20 completion tokens; 8 are cache HITs
+    rows[-1].update(prompt_tokens=None, completion_tokens=None)
+    s = rp.summarize(rows, PRICE)
+    assert s["tokens"] == {"n": 25, "prompt": 250, "completion": 500, "from_cache_hits": {"prompt": 80, "completion": 160}}
+    assert "Tokens (n=25 rows with counts): prompt 250, completion 500; of which cache HITs 80 and 160" in rp.render(s)
+
+
 def test_failover_time_counts_only_requests_that_had_a_failed_attempt(summary):
     f = summary["failover"]
     assert (f["requests_with_a_failed_attempt"], f["served_after_failure"], f["not_served"]) == (8, 6, 2)
