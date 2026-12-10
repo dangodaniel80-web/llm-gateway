@@ -83,6 +83,7 @@ Every real-path call is entered here until the plugin's `quota_state` exists (M4
 | 2026-12-08 | M7 | 50 | X9 run `x9-real-004`: 40 T1 attempts, all 429 (counted 0 by the gateway); 40 T2 requests answered 200: 10 reached OpenRouter (MISS, counted 10), 30 were Cloudflare cache HITs (0) | 52 |
 | 2026-12-10 | M8 | 48 | X9 run `x9-real-008`: 38 T1 attempts reached OpenRouter (37 answered 429, 1 answered 200 and was counted) and 10 T2 attempts (200, counted 10); 29 more were Cloudflare cache HITs (0). OpenRouter's Activity then read 60 requests, 49 + the gateway's 11 | 48 |
 | 2026-12-10 | M8 | 2 | X1r run `x1r-real-002`: T1 and T2 each answered 401 to a made-up key (counted 0 by the gateway, A10) | 50 |
+| 2026-12-10 | M8 | 48 | X9 run `x9-real-009`: the same split as `-008` (38 T1 attempts reached OpenRouter, 10 T2 attempts, 29 cache HITs); the gateway counted 11 | 98 |
 
 The M7 rows are conservative like the rows above (every attempt that reached Cloudflare or OpenRouter counts). After them the gateway's own counter (`quota_state`) read **20** and OpenRouter's own counter read **20** too (the startup reconcile of a real gateway, logged "reconciled with OpenRouter: used=20, counted here 20 -> 20", run after X1r, no completion sent). So 10 T1 429s, 4 hung T2 calls and 2 401s from the made-up key (16 failed attempts) moved OpenRouter's counter by 0, and the 6 new 200s moved it by 6 (14 to 20): consistent with S5 (only a 200 that was not a cache HIT counts), now with a timed-out call included (n = 4). On 2026-12-08, after `x9-real-004`, it read used=11 against the gateway's 11 (1 + 10): 40 more T1 429s and 30 cache HITs moved it by 0.
 
@@ -105,6 +106,8 @@ M5 (after A10): the real gateway started with `quota_state` at 11, logged "recon
 | 2026-12-10 (before M8 repeats) | OpenRouter Activity, past month (read directly) | Total spend $0.00; 49 requests, equal to the gateway's 20 on 2026-12-07 plus 29 on 2026-12-08; 3.31K tokens |
 | 2026-12-10 (before M8 repeats) | Cloudflare billing, Subscriptions (read directly) | Only "Workers Free"; "No payment method on file" |
 | 2026-12-10 (after `x9-real-008` and `x1r-real-002`) | OpenRouter Activity, past month (read directly) | Total spend $0.00; 60 requests, equal to the gateway's 20 + 29 + 11 |
+| 2026-12-10 (end of M8 runs) | OpenRouter Activity and Credits (read directly) | Total spend $0.00; 71 requests, equal to the gateway's 20 + 29 + 22; 4.81K tokens; balance $0.00; 0 transactions |
+| 2026-12-10 (end of M8 runs) | Cloudflare billing: Subscriptions and Invoices (read directly) | Only "Workers Free"; "No payment method on file"; no invoices |
 
 ## 5. Findings to raise
 
