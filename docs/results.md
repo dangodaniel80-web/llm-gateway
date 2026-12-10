@@ -48,10 +48,11 @@ tokens less their cache HITs (739 + 760).
   2026-12-10, so they are not independent samples: they may show one T1 state twice. The plan wanted separate days.
 - **T1 rarely serves.** On the real path it answered 3 of 40 requests in `x9-real-008` and 3 of 40 in `x9-real-009` (in each,
   1 from the provider and 2 from cache) and none in any other run; otherwise it answered 429 (a shared free pool) or timed
-  out, so almost every real result is about T2 or T3.
+  out (401 in the wrong-key runs), so almost every real result is about T2 or T3.
 - **The gateway's own upstream limit halves its capacity while T1 is rate limited.** Each request then makes two Cloudflare
   entries (T1's 429, then T2), and the limit is 15 per 60 s. A provider's 429 does not open a breaker, so every request
-  keeps trying T1 first. This stopped `x9-real-005` and `x9-real-007` at request 8 ([amendment-m7.md](amendment-m7.md) C12).
+  keeps trying T1 first. At request 8 of `x9-real-005` and `x9-real-007` the limit refused T2, the local model loaded, and
+  the RAM floor stopped both runs ([amendment-m7.md](amendment-m7.md) C12).
   The test harness now paces real runs at 6 requests a minute (`x9-real-008` and `x9-real-009` had no refusal); the gateway itself is unchanged.
 - **The fast-fail target is missed for a refused connection.** The target is 2 s; the first request took 8,929 ms on this
   Windows host (`x5a-mock-001`). It holds for an immediate 500.
