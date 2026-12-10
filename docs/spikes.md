@@ -100,6 +100,8 @@ M5 (after A10): the real gateway started with `quota_state` at 11, logged "recon
 | 2026-12-08 (end of M7 runs) | OpenRouter Credits page (read in the browser) | Total available $0.00; 0 transactions; no payment method on file; no promo or crypto purchase. Not changed |
 | 2026-12-08 (end of M7 runs) | OpenRouter Activity page, past month (read directly) | Total spend $0.00; 31 requests (equals the gateway's 20 on 2026-12-07 plus 11 on 2026-12-08); 2.07K tokens; cache hit rate 0.0% (OpenRouter's own prompt cache, not Cloudflare's); one key used, named for this project |
 | 2026-12-08 (end of M7 runs) | Cloudflare billing: Subscriptions, Invoices, Billable usage (read directly) | Only "Workers Free" subscribed; "No payment method on file"; invoice list empty; Billable usage shows no data for the month. No AI Gateway line appears. The Cloudflare dashboard first opened on an unrelated Domain Connect page (a mail-DNS setup left in the browser, "not authorized to make changes"); nothing was done there |
+| 2026-12-10 (before M8 repeats) | OpenRouter Activity, past month (read directly) | Total spend $0.00; 49 requests, equal to the gateway's 20 on 2026-12-07 plus 29 on 2026-12-08; 3.31K tokens |
+| 2026-12-10 (before M8 repeats) | Cloudflare billing, Subscriptions (read directly) | Only "Workers Free"; "No payment method on file" |
 
 ## 5. Findings to raise
 

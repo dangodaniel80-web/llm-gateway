@@ -66,6 +66,7 @@ None yet. Phase 3 produces them; each number will name its mode (`mock` or `real
 | [docs/screenshots.md](docs/screenshots.md) | Which dashboard views to capture, what each proves, what to blur |
 | [docs/amendment-m6.md](docs/amendment-m6.md) | Spec changes from Milestone 6 (approved and applied) |
 | [docs/manual-runs.md](docs/manual-runs.md) | The two scenarios that need a manual step (X6, X5c) |
+| [docs/results.md](docs/results.md) | Measured results so far (interim), with weaknesses; per-run tables in [docs/results-tables.md](docs/results-tables.md) |
 | [docs/amendment-m7.md](docs/amendment-m7.md) | Spec changes from Milestone 7 (approved and applied) |
 
 Licence: to be decided in Milestone 9.
