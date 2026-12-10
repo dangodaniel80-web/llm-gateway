@@ -32,7 +32,7 @@ import faults  # noqa: E402
 import report  # noqa: E402
 from gateway_core import load_reference_price, utc_now_iso, utc_today  # noqa: E402
 
-HARNESS_VERSION = "m7-1"
+HARNESS_VERSION = "m8-1"  # m8-1: real scenarios paced at 6 a minute (C12); m7-1 runs used 8
 REFUSED = "http://127.0.0.1:9/v1"    # nothing listens on the discard port: an immediate refusal (X4's closed-port variant, X5a)
 BLACKHOLE = "http://192.0.2.1/v1"    # RFC 5737 documentation address: never routed, so a connection just waits (X5b)
 REQUEST_TIMEOUT_S = 300.0            # longer than the three upstream timeouts together (20 + 20 + 60 s)
