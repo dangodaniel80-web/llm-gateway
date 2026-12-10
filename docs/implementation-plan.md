@@ -223,7 +223,7 @@ Spike order follows TRD §11 as amended by P1 (§7): S1 is split into S1a (strai
 **Done**
 - [ ] Every number in every file traces to a run id; no claim without one. *Not checked file by file: some figures come from spikes ([spikes.md](spikes.md)) and settings, not from `results/`.*
 - [ ] Runbook steps executed once by following them literally. *Mock-mode steps and several error rows done on 2026-12-10; the set-up and real-mode steps were not run by hand.*
-- [x] Secret scan clean over the whole history before anything is pushed. *2026-12-10: the scanner's rules over every added line of 33 commits and their messages, 0 findings. Repeat for later commits.*
+- [x] Secret scan clean over the whole history before anything is pushed. *2026-12-10: the scanner's rules over every added text line of 33 commits and their messages, 0 findings. Screenshots are not scanned: history shows each image added once and only renamed unchanged. Repeat for later commits.*
 - [ ] Approval before anything leaves this machine.
 
 **Fallback:** if time is short, see §6.

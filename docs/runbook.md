@@ -143,7 +143,7 @@ in `data\real.db` stays.
 | The gateway does not start and names a variable | a bad value in the shell or `.env` | fix or unset it |
 | Port 4000 is taken | another gateway is still running | stop it, or start with `-Port 4001` and send with `--port 4001` |
 | 401 from the gateway | wrong key (in mock mode the key is `sk-mock-<RunId>`) | use the key the gateway was started with |
-| 400 `invalid_request` | wrong model name, no messages, `stream: true`, or a bad `max_tokens` | fix the request |
+| 400 (`invalid_request` inside the error body) | wrong model name, no messages, `stream: true`, or a bad `max_tokens` | fix the request |
 | 429 `rate_limited` with `Retry-After` | more than `CLIENT_RPM` (30) a minute from one client | wait, or slow down |
 | 502 `gateway_unavailable` or 504 `gateway_timeout` | all three tiers failed | check that Ollama is running: `ollama list` |
 | Everything comes from T3, report says `quota_cap` | the day's 40 calls are used | wait for the next UTC day |
