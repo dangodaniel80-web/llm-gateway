@@ -33,10 +33,10 @@ Actual spend is $0.00: the billing pages were read on 2026-12-10 ([spikes.md](sp
 
 ## Weaknesses and failed expectations
 
-- **One passing real cache run.** `x9-real-004` is a single run. `x9-real-001` and `x9-real-006` failed on T2 timeouts.
+- **One passing real cache run.** `x9-real-004` is a single run. `x9-real-001` and `x9-real-006` failed when both cloud tiers timed out.
 - **T1 never served a real request.** With a valid key it answered 429 (a shared free pool) or timed out, so every real
   result is about T2 or T3.
-- **The gateway's own upstream limit halves its capacity while T1 is down [INF].** Each request then makes two Cloudflare
+- **The gateway's own upstream limit halves its capacity while T1 is rate limited.** Each request then makes two Cloudflare
   entries (T1's 429, then T2), and the limit is 15 per 60 s. A provider's 429 does not open a breaker, so every request
   keeps trying T1 first. This stopped `x9-real-005` and `x9-real-007` at request 8 ([amendment-m7.md](amendment-m7.md) C12,
   proposed, not applied).
@@ -46,7 +46,7 @@ Actual spend is $0.00: the billing pages were read on 2026-12-10 ([spikes.md](sp
   floor and were not judged (listed in [results-tables.md](results-tables.md)).
 - **Small samples.** A p95 is shown only from 20 samples. Mock figures say nothing about OpenRouter or Cloudflare.
 - **Quota limits what can be repeated.** The gateway allows 40 upstream calls a day.
-- **Dashboard evidence is thin.** Two cropped screenshots so far ([screenshots.md](screenshots.md)); Cloudflare keeps the
+- **Dashboard evidence is thin.** Three cropped screenshots so far ([screenshots.md](screenshots.md)); Cloudflare keeps the
   logs for 7 days.
 
 ## What is left
