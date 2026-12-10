@@ -38,7 +38,8 @@ the gateway's counter (20 + 29 + 11); the Cloudflare billing page showed no paym
 
 - **The real cache check passed in one of four judged runs.** `x9-real-004` passed. `x9-real-001` and `x9-real-006` failed
   when both cloud tiers timed out. `x9-real-008` failed on one prompt: T1 came back for one request, the answer cached from
-  T2 was not used for it, and that prompt cost one more upstream call. The cache is per tier.
+  T2 was not used for it, and that prompt cost one more upstream call. Seen on one prompt (n = 1); that the cache is
+  kept per tier in general is **[INF]**.
 - **T1 rarely serves.** On the real path it answered 3 of 40 requests in `x9-real-008` (1 from the provider, 2 from cache)
   and none in any other run; otherwise it answered 429 (a shared free pool) or timed out, so almost every real result is
   about T2 or T3.
@@ -58,4 +59,4 @@ the gateway's counter (20 + 29 + 11); the Cloudflare billing page showed no paym
 ## What is left
 
 One more real cache run (after 00:00 UTC, so it falls on another day), X5c (network adapter disabled, by hand, [manual-runs.md](manual-runs.md)),
-and a last billing check.
+token totals (`report.py` does not report them yet), and a last billing check.
