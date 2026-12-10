@@ -41,7 +41,8 @@ tokens less their cache HITs (739 + 760).
 - **The real cache check passed in one of five judged runs.** `x9-real-004` passed. `x9-real-001` and `x9-real-006` failed
   when both cloud tiers timed out. `x9-real-008` and `x9-real-009` failed the same way: T1 came back for one request, the
   answer cached from T2 was not used for it, and that prompt cost one more upstream call. Seen on one prompt in each run
-  (n = 2); that the cache is kept per tier in general is **[INF]**.
+  (n = 2); that the cache is kept per tier in general is **[INF]**. `-008` and `-009` started 18 minutes apart on
+  2026-12-10, so they are not independent samples: they may show one T1 state twice. The plan wanted separate days.
 - **T1 rarely serves.** On the real path it answered 3 of 40 requests in `x9-real-008` and 3 of 40 in `x9-real-009` (in each,
   1 from the provider and 2 from cache) and none in any other run; otherwise it answered 429 (a shared free pool) or timed
   out, so almost every real result is about T2 or T3.

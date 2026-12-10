@@ -81,6 +81,9 @@ Every real-path call is entered here until the plugin's `quota_state` exists (M4
 | 2026-12-07 | M7 | 2 | X1r run `x1r-real-001`: T1 and T2 each answered 401 to a made-up key (forwarded by Cloudflare; counted 0 by the gateway, A10) | 50 |
 | 2026-12-08 | M7 | 2 | X9 run `x9-real-003` (new UTC day, after the counter reset): T1 429, T2 200 (18.8 s); the run stopped after 1 request (the gateway counted 1) | 2 |
 | 2026-12-08 | M7 | 50 | X9 run `x9-real-004`: 40 T1 attempts, all 429 (counted 0 by the gateway); 40 T2 requests answered 200: 10 reached OpenRouter (MISS, counted 10), 30 were Cloudflare cache HITs (0) | 52 |
+| 2026-12-08 | M8 | 15 | X9 run `x9-real-005`: 8 T1 attempts (429) and 7 T2 calls (200, counted 7); the 8th T2 attempt was refused by Cloudflare (0). Stopped by the RAM floor. Entered 2026-12-10 from `real.db` | 67 |
+| 2026-12-08 | M8 | 16 | X9 run `x9-real-006`: 4 T1 429s, 4 T2 200s (counted 4), then 4 T1 and 4 T2 timeouts (conservative ledger 1 each). Entered 2026-12-10 from `real.db` | 83 |
+| 2026-12-08 | M8 | 15 | X9 run `x9-real-007`: the same split as `-005`. Entered 2026-12-10 from `real.db`; the gateway counter ended the day at 29 | 98 |
 | 2026-12-10 | M8 | 48 | X9 run `x9-real-008`: 38 T1 attempts reached OpenRouter (37 answered 429, 1 answered 200 and was counted) and 10 T2 attempts (200, counted 10); 29 more were Cloudflare cache HITs (0). OpenRouter's Activity then read 60 requests, 49 + the gateway's 11 | 48 |
 | 2026-12-10 | M8 | 2 | X1r run `x1r-real-002`: T1 and T2 each answered 401 to a made-up key (counted 0 by the gateway, A10) | 50 |
 | 2026-12-10 | M8 | 48 | X9 run `x9-real-009`: the same split as `-008` (38 T1 attempts reached OpenRouter, 10 T2 attempts, 29 cache HITs); the gateway counted 11 | 98 |
