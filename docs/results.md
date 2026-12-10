@@ -46,10 +46,10 @@ Actual spend is $0.00: the billing pages were read on 2026-12-10 ([spikes.md](sp
   floor and were not judged (listed in [results-tables.md](results-tables.md)).
 - **Small samples.** A p95 is shown only from 20 samples. Mock figures say nothing about OpenRouter or Cloudflare.
 - **Quota limits what can be repeated.** The gateway allows 40 upstream calls a day.
-- **Dashboard evidence is thin.** Three cropped screenshots so far ([screenshots.md](screenshots.md)); Cloudflare keeps the
-  logs for 7 days.
+- **Dashboard evidence covers one passing run.** The log screenshots show `x9-real-004` and a 2026-12-07 rate-limit test
+  ([screenshots.md](screenshots.md)); Cloudflare keeps the logs for 7 days.
 
 ## What is left
 
 Two more real cache runs, one more real wrong-key run, X5c (network adapter disabled, by hand, [manual-runs.md](manual-runs.md)),
-the remaining screenshots, and a last billing check.
+and a last billing check.
