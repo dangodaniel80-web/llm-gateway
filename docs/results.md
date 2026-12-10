@@ -5,6 +5,9 @@ and the full per-run tables are in [results-tables.md](results-tables.md), gener
 **mock** means a fake upstream on this machine: it shows what the gateway's rules do, not how a provider behaves.
 **real** means through Cloudflare AI Gateway to OpenRouter.
 
+The `run.json` files cite commit hashes from before the history rewrite of 2026-12-10; [commit-map.md](commit-map.md)
+translates them.
+
 ## Mock runs
 
 | What was measured | Result | n | Run id |
