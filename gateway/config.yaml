@@ -1,6 +1,6 @@
 # LiteLLM proxy configuration, used in both modes. scripts/run_gateway.ps1 sets every environment variable named here.
 # Mock mode points T1 and T2 at the mock upstream (or any base the launcher is given); real mode points them at Cloudflare.
-# Numbers and model names live in .env.example, never here (Agents.md section 5).
+# Numbers and model names live in .env.example, never here.
 model_list:
   # T1: first choice, through Cloudflare AI Gateway in real mode
   - model_name: gateway-default
