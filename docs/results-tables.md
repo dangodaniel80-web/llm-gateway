@@ -27,9 +27,11 @@
 | Run id | Scenario | n | Verdict | Tier mix | Availability | Errors before to after | Served p50 / p95 ms | Hit rate |
 |---|---|---|---|---|---|---|---|---|
 | x1r-real-001 | X1r | 3 | PASS | T3 3 | 1 | 1 to 0 | 3962 / - | - |
+| x1r-real-002 | X1r | 3 | PASS | T3 3 | 1 | 1 to 0 | 2963 / - | - |
 | x9-real-001 | X9 | 40 | FAIL | T2 5, T3 35 | 1 | 1 to 0 | 2637 / 44252 | 0 |
 | x9-real-004 | X9 | 40 | PASS | T2 40 | 1 | 1 to 0 | 1083 / 2554 | 0.75 |
 | x9-real-006 | X9 | 40 | FAIL | T2 4, T3 36 | 1 | 1 to 0 | 2406 / 44430 | 0 |
+| x9-real-008 | X9 | 40 | FAIL | T2 37, T1 3 | 1 | 0.925 to 0 | 711 / 2001 | 0.725 |
 
 ## Failed checks (findings)
 
@@ -39,6 +41,9 @@
 - `x9-real-006` (real): each prompt: MISS, then HIT, HIT, HIT: 0 of 10 prompts
 - `x9-real-006` (real): 10 upstream calls in total (a HIT counts 0, A10): 4; the gateway counter moved by 4
 - `x9-real-006` (real): every request answered 200 by T2: 4 of 40
+- `x9-real-008` (real): each prompt: MISS, then HIT, HIT, HIT: 9 of 10 prompts
+- `x9-real-008` (real): 10 upstream calls in total (a HIT counts 0, A10): 11; the gateway counter moved by 11
+- `x9-real-008` (real): every request answered 200 by T2: 37 of 40
 
 ## Runs without a verdict (never judged)
 

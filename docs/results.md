@@ -24,22 +24,28 @@ and the full per-run tables are in [results-tables.md](results-tables.md), gener
 
 | What was measured | Result | n | Run id |
 |---|---|---|---|
-| Cache: 10 prompts, 4 sends each, served by T2 | every prompt MISS then 3 HITs; hit rate 0.75; 10 counted upstream calls | 40 | `x9-real-004` |
-| Latency in that run, HIT against MISS (each includes T1's 429 first) | p50 950 ms against 1,874 ms | 30 and 10 | `x9-real-004` |
-| Cost per 1,000 requests in that run | actual $0.00; at T1's reference price $0.002884 (T2 answered, so this is not a T2 price) | 40 | `x9-real-004` |
-| Wrong API key | T3 served every request; 0 counted calls | 3 | `x1r-real-001` |
+| Cache: 10 prompts, 4 sends each, served by T2 (PASS) | every prompt MISS then 3 HITs; hit rate 0.75; 10 counted upstream calls | 40 | `x9-real-004` |
+| The same, a later run (FAIL) | 9 of 10 prompts MISS then 3 HITs; T1 answered one prompt's second send, so 11 counted calls; hit rate 0.725; all 40 answered | 40 | `x9-real-008` |
+| Latency, HIT against MISS (a T2 answer includes T1's failed try first) | p50 950 ms against 1,874 ms (30 and 10); later run 701 ms against 1,635 ms (29 and 11) | 40 each | `x9-real-004`, `x9-real-008` |
+| Cost per 1,000 requests in those runs | actual $0.00; at T1's reference price $0.002884 and $0.003112 (mostly T2 answers, so not a T2 price) | 40 each | `x9-real-004`, `x9-real-008` |
+| Wrong API key, two runs | T3 served every request; 0 counted calls | 3 each | `x1r-real-001`, `x1r-real-002` |
 
-Actual spend is $0.00: the billing pages were read on 2026-12-10 ([spikes.md](spikes.md) §4).
+Actual spend is $0.00: OpenRouter's Activity page, read on 2026-12-10 after the last run, showed $0.00 and 60 requests, equal to
+the gateway's counter (20 + 29 + 11); the Cloudflare billing page showed no payment method earlier that day
+([spikes.md](spikes.md) §4).
 
 ## Weaknesses and failed expectations
 
-- **One passing real cache run.** `x9-real-004` is a single run. `x9-real-001` and `x9-real-006` failed when both cloud tiers timed out.
-- **T1 never served a real request.** With a valid key it answered 429 (a shared free pool) or timed out, so every real
-  result is about T2 or T3.
+- **The real cache check passed in one of four judged runs.** `x9-real-004` passed. `x9-real-001` and `x9-real-006` failed
+  when both cloud tiers timed out. `x9-real-008` failed on one prompt: T1 came back for one request, the answer cached from
+  T2 was not used for it, and that prompt cost one more upstream call. The cache is per tier.
+- **T1 rarely serves.** On the real path it answered 3 of 40 requests in `x9-real-008` (1 from the provider, 2 from cache)
+  and none in any other run; otherwise it answered 429 (a shared free pool) or timed out, so almost every real result is
+  about T2 or T3.
 - **The gateway's own upstream limit halves its capacity while T1 is rate limited.** Each request then makes two Cloudflare
   entries (T1's 429, then T2), and the limit is 15 per 60 s. A provider's 429 does not open a breaker, so every request
   keeps trying T1 first. This stopped `x9-real-005` and `x9-real-007` at request 8 ([amendment-m7.md](amendment-m7.md) C12).
-  The test harness now paces real runs at 6 requests a minute; the gateway itself is unchanged.
+  The test harness now paces real runs at 6 requests a minute (`x9-real-008` had no refusal); the gateway itself is unchanged.
 - **The fast-fail target is missed for a refused connection.** The target is 2 s; the first request took 8,929 ms on this
   Windows host (`x5a-mock-001`). It holds for an immediate 500.
 - **The 8 GB machine is tight.** The local model needs about 1 GB when it loads. Seven runs stopped below the available-RAM
@@ -51,5 +57,5 @@ Actual spend is $0.00: the billing pages were read on 2026-12-10 ([spikes.md](sp
 
 ## What is left
 
-Two more real cache runs, one more real wrong-key run, X5c (network adapter disabled, by hand, [manual-runs.md](manual-runs.md)),
+One more real cache run (after 00:00 UTC, so it falls on another day), X5c (network adapter disabled, by hand, [manual-runs.md](manual-runs.md)),
 and a last billing check.
