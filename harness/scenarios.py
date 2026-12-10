@@ -37,6 +37,7 @@ REFUSED = "http://127.0.0.1:9/v1"    # nothing listens on the discard port: an i
 BLACKHOLE = "http://192.0.2.1/v1"    # RFC 5737 documentation address: never routed, so a connection just waits (X5b)
 REQUEST_TIMEOUT_S = 300.0            # longer than the three upstream timeouts together (20 + 20 + 60 s)
 FAILOVER_FAST_MS = 2000              # PRD 5: failover on a fast-fail error takes at most 2 s
+REAL_PACE_PER_MIN = 6                # C12: a request can make two Cloudflare entries (T1 then T2), and 6 x 2 stays under C2's 15 per 60 s
 
 
 # --- The scenarios ---------------------------------------------------------------------------------------------------
@@ -340,7 +341,7 @@ def _group(rows: list) -> dict:
 def _run_phases(sc: Scenario, gw: faults.Gateway, mock: Optional[faults.MockUpstream], run_id: str, watch: faults.RamWatch,
                 lines: list, spans: dict, notes: dict) -> None:
     prompts, key = client.load_prompts(), client.master_key(sc.mode, run_id)
-    pacer = client.Pacer(client.REAL_MAX_PER_MIN if sc.mode == "real" else None)
+    pacer = client.Pacer(REAL_PACE_PER_MIN if sc.mode == "real" else None)
     counter = 0
     extra: Optional[dict] = None
 

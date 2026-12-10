@@ -492,3 +492,10 @@ def test_l3_hands_the_off_runs_error_count_to_the_on_run_and_skips_it_after_an_a
     calls.clear()
     monkeypatch.setattr(sc, "run_scenario", lambda *a, **k: 2)
     assert ld.run_l3(1024, tmp_path / "other") == 2
+
+
+def test_real_pace_stays_under_the_cloudflare_limit():
+    """C12: a request can make two Cloudflare entries (T1 then T2), and C2 allows rate_limiting_limit per interval."""
+    cf = json.loads((sc.ROOT / "config" / "cloudflare_gateway.json").read_text(encoding="utf-8"))["api_settings"]
+    assert 2 * sc.REAL_PACE_PER_MIN * cf["rate_limiting_interval"] / 60 < cf["rate_limiting_limit"]
+    assert sc.REAL_PACE_PER_MIN <= sc.client.REAL_MAX_PER_MIN  # TRD 10's cap still holds

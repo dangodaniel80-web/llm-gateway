@@ -38,8 +38,8 @@ Actual spend is $0.00: the billing pages were read on 2026-12-10 ([spikes.md](sp
   result is about T2 or T3.
 - **The gateway's own upstream limit halves its capacity while T1 is rate limited.** Each request then makes two Cloudflare
   entries (T1's 429, then T2), and the limit is 15 per 60 s. A provider's 429 does not open a breaker, so every request
-  keeps trying T1 first. This stopped `x9-real-005` and `x9-real-007` at request 8 ([amendment-m7.md](amendment-m7.md) C12,
-  proposed, not applied).
+  keeps trying T1 first. This stopped `x9-real-005` and `x9-real-007` at request 8 ([amendment-m7.md](amendment-m7.md) C12).
+  The test harness now paces real runs at 6 requests a minute; the gateway itself is unchanged.
 - **The fast-fail target is missed for a refused connection.** The target is 2 s; the first request took 8,929 ms on this
   Windows host (`x5a-mock-001`). It holds for an immediate 500.
 - **The 8 GB machine is tight.** The local model needs about 1 GB when it loads. Seven runs stopped below the available-RAM
