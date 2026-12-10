@@ -1,0 +1,51 @@
+{
+  "run_id": "x1r-real-002",
+  "scenario": "X1r",
+  "title": "Wrong API key, real path (made-up OpenRouter key)",
+  "mode": "real",
+  "harness": "m8-1",
+  "started_utc": "2026-12-10T10:49:19+00:00",
+  "finished_utc": "2026-12-10T10:50:03+00:00",
+  "duration_s": 44.0,
+  "n_sent": 3,
+  "git": {
+    "commit": "9046aa4e63a1620a3c61afd5d8f4bd17bad76b3d",
+    "dirty": true
+  },
+  "config_hash": "debde9ba6bde",
+  "env_overrides": {},
+  "t1_t2_bases": "mock",
+  "gateway_args": [
+    "-InvalidProviderKey"
+  ],
+  "max_tokens": 32,
+  "phases": [
+    {
+      "label": "X1r",
+      "n": 3,
+      "faults": [],
+      "repeat": 1,
+      "probe_every_s": 0.0,
+      "probe_max_s": 0.0,
+      "concurrency": 1,
+      "body": {},
+      "require_tiers": []
+    }
+  ],
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1969
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 557,
+    "peak_used_mb": 7515
+  },
+  "t3": "ollama",
+  "mock_requests_seen": null,
+  "mock_t3_requests_seen": null,
+  "aborted": null
+}
