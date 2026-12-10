@@ -60,7 +60,7 @@ The cache check passed in one of five judged real runs. That, and everything els
 
 ## Status (2026-12-10)
 
-Built and run. Open: one manual scenario (X5c, network adapter off; [docs/manual-runs.md](docs/manual-runs.md)), the quota's exact reset time (spike S5), and the proposed change C13 ([docs/amendment-m7.md](docs/amendment-m7.md)). Licence: not decided yet.
+Built and run. Open: one manual scenario (X5c, network adapter off; [docs/manual-runs.md](docs/manual-runs.md)), the quota's exact reset time (spike S5), and the proposed change C13 ([docs/amendment-m7.md](docs/amendment-m7.md)). Licence: [MIT](LICENSE).
 
 ## Documents
 

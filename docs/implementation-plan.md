@@ -218,12 +218,12 @@ Spike order follows TRD §11 as amended by P1 (§7): S1 is split into S1a (strai
 
 **Tasks:** polished README (Mermaid diagrams, quick start, results); `docs/runbook.md` (operate and troubleshoot); `docs/incident-001.md` (one simulated outage, from real run data: timeline, detection, mitigation, lessons); `docs/case-study.md`; final secret scan; decisions on a remote, a licence and publishing.
 
-**Progress (2026-12-10):** README, [runbook](runbook.md), [incident 001](incident-001.md) and [case study](case-study.md) written. Following the runbook found that `/health` called the cloud models outside the quota guard; fixed in `gateway/config.yaml` with an integration test. Open: your decisions on a remote, a licence and publishing.
+**Progress (2026-12-10):** README, [runbook](runbook.md), [incident 001](incident-001.md) and [case study](case-study.md) written. Following the runbook found that `/health` called the cloud models outside the quota guard; fixed in `gateway/config.yaml` with an integration test. Publishing prep (2026-12-10): licence MIT and a history rewrite to change the commit email; tracked files, history and screenshots checked for personal details; a fresh clone passes the tests with the existing venv (a fresh `pip install` is not tested). Open: the rewrite, the remote and publishing.
 
 **Done**
 - [ ] Every number in every file traces to a run id; no claim without one. *Not checked file by file: some figures come from spikes ([spikes.md](spikes.md)) and settings, not from `results/`.*
 - [ ] Runbook steps executed once by following them literally. *Mock-mode steps and several error rows done on 2026-12-10; the set-up and real-mode steps were not run by hand.*
-- [x] Secret scan clean over the whole history before anything is pushed. *2026-12-10: the scanner's rules over every added text line of 33 commits and their messages, 0 findings. Screenshots are not scanned: history shows each image added once and only renamed unchanged. Repeat for later commits.*
+- [x] Secret scan clean over the whole history before anything is pushed. *2026-12-10: the scanner's rules over every added text line of 35 commits and their messages, 0 findings. Screenshots are not scanned: all eight were looked at again, and history shows each added once and only renamed unchanged. Repeat after the rewrite and for later commits.*
 - [ ] Approval before anything leaves this machine.
 
 **Fallback:** if time is short, see §6.
