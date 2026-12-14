@@ -60,6 +60,6 @@ injects faults, chaos scenarios and load tests in mock mode, and a few real runs
 
 ## Limits
 
-One process on one machine; limits and breakers reset on restart; no streaming; no alerting; small samples; the first cloud
+One process on one machine; limits and breakers reset on restart; no streaming; alerting only while the local monitoring runs, and nothing watches the monitoring itself; small samples; the first cloud
 model almost never served. One manual scenario (network adapter off) has not been run. Mock figures show the gateway's
 rules, not how a real provider behaves.

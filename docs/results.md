@@ -39,6 +39,17 @@ balance, no transactions and 71 requests, equal to the gateway's counter (20 + 2
 payment method and no invoices. As a cross-check, OpenRouter's token volume rose by 1.50K that day, which is `-008` and `-009`'s
 tokens less their cache HITs (739 + 760).
 
+## Monitoring (mock)
+
+| What was measured | Result | n | Run id |
+|---|---|---|---|
+| T1 and T2 return 503: fault to alert, Telegram sent, pop-up | 6.3 s, 11.7 s, 12.0 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
+| T1 hangs: fault to alert, Telegram sent, pop-up | 46.6 s, 52.1 s, 52.3 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
+| Recovery to resolved: alert, Telegram, pop-up | 11.4 s, 31.8 s, 41.8 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
+| Monitoring memory, peak, without Grafana | 233.6 MB | 142 samples | `a1-mock-001` |
+
+Phone arrival is not measured (laptop side only). Details: [incident-002.md](incident-002.md).
+
 ## Weaknesses and failed expectations
 
 - **The real cache check passed in one of five judged runs.** `x9-real-004` passed. `x9-real-001` and `x9-real-006` failed

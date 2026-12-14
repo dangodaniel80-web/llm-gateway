@@ -26,6 +26,18 @@ ollama pull qwen2.5-coder:1.5b
 For real mode only: copy `.env.example` to `.env` and fill it in yourself ([setup-cloudflare.md](setup-cloudflare.md)).
 Never paste its values anywhere.
 
+For the monitoring (§7), download Prometheus and Alertmanager into the git-ignored `tools\` folder. Each archive's SHA-256 is
+checked against `monitoring\versions.json` before it is unpacked; add `-Grafana` for the optional dashboard (a 474 MB download):
+
+```powershell
+.\scripts\run_monitoring.ps1 -Action install
+```
+
+For alerts on your phone, create a Telegram bot with @BotFather, put its token after the = sign on the `TELEGRAM_BOT_TOKEN` line of `.env`, then
+double-click `scripts\telegram_setup.bat` (or run `scripts\telegram_setup.ps1`). It checks the token with Telegram without
+showing it, waits for you to message the bot, saves your chat id as `TELEGRAM_CHAT_ID` in `.env` and sends a test message.
+The `.bat` runs the script with `-ExecutionPolicy Bypass` for that one run; your machine's policy is not changed.
+
 ## 2. Practise in mock mode (no quota, no `.env`)
 
 Three servers, each in its own shell. The mock upstream stands in for OpenRouter:
@@ -155,8 +167,117 @@ in `data\real.db` stays.
 | T1 answers 429 again and again | T1's free pool is shared ([results.md](results.md)) | nothing: T2 takes over |
 | Cloudflare refuses with 429 | the gateway's own limit, 15 requests in 60 s | slow down; a throttled T1 makes two entries per request |
 | The first local answer takes much longer | the model is loading | nothing |
+| `run_monitoring.ps1` says a port is in use | the monitoring already runs, or another program has the port | `-Action status`, then `-Action stop` |
+| No pop-up appears | Focus Assist or notifications for Windows PowerShell are off | Windows Settings, Notifications; `monitoring\runtime\notifier.log` shows `"shown": false` when the pop-up call failed |
+| No Telegram message | no internet, or a wrong token or chat id | `-Action status`; `monitoring\runtime\logs\alertmanager.err.log`; run `scripts\telegram_setup.bat` again |
 
-## 7. Do not
+## 7. Monitor and alert
+
+The monitoring reads the gateway's log read-only and never calls a model, so it costs no quota. Start it **before** the
+gateway, with the same run id (or `-Real`), in its own shell:
+
+```powershell
+.\scripts\run_monitoring.ps1 -Action start -RunId demo-001
+```
+
+Then start the gateway as in §2 or §3. Useful options: `-Timescale demo` (alerts within minutes, labelled `[DEMO]`),
+`-Grafana` (the dashboard at http://127.0.0.1:3000), `-NoTelegram` (pop-ups only), `-DailyCap <n>` when the gateway runs with
+another `UPSTREAM_DAILY_CAP`, `-GatewayPort 0` when no gateway is on port 4000 (the harness's own runs use random ports).
+See what runs, its memory and the alerts firing:
+
+```powershell
+.\scripts\run_monitoring.ps1 -Action status
+```
+
+Stop the monitoring **before** a planned gateway stop; otherwise `GatewayDown` fires, which is true. It stops only what it
+started and deletes the two Telegram files it wrote:
+
+```powershell
+.\scripts\run_monitoring.ps1 -Action stop
+```
+
+The recorded demo (scenario A1, mock, about 17 minutes: T1 hangs, then T1 and T2 fail, then recover):
+
+```powershell
+.\scripts\run_monitoring.ps1 -Action start -RunId a1-mock-002 -Timescale demo -DailyCap 100000
+```
+
+```powershell
+.\.venv\Scripts\python.exe harness\demo_alerts.py --run-id a1-mock-002
+```
+
+## 8. Alerts
+
+Each alert arrives on the phone (Telegram) and as a Windows pop-up, with a "resolved" message when it ends. Alerts from the
+demo time scale start with `[DEMO]`. The numbers behind them are in [monitoring-spec.md](monitoring-spec.md) §8 and §9. First
+look in every case: `.\scripts\run_monitoring.ps1 -Action status`.
+
+### AvailabilityFastBurn
+
+**Critical.** Many requests fail right now: at least 14.4% over the last hour and the last 5 minutes (demo: 1 minute and
+15 s), with enough traffic to judge. Usually every tier is down, the local one included. Check that Ollama runs
+(`ollama list`) and read the gateway's shell; the troubleshooting table (§6) lists each error.
+
+### AvailabilitySlowBurn
+
+**Warning.** Requests keep failing at a lower rate: at least 6% over 6 hours and 30 minutes (demo: 5 minutes and 1 minute).
+Read `scripts\report.py <run_id>` for the error classes, then the troubleshooting table (§6).
+
+### LatencyFastBurn
+
+**Critical.** Most answers take longer than 5 s: at least 72% over the last hour and 5 minutes (demo: 1 minute and 15 s).
+The usual cause is a cloud model that hangs until its 20 s timeout, then the next tier answers. The response header
+`x-gateway-failover-reason` says `error_timeout`. Nothing to fix in the gateway; if it lasts, the provider is struggling.
+
+### LatencySlowBurn
+
+**Warning.** At least 30% of answers take longer than 5 s over 6 hours and 30 minutes (demo: 5 minutes and 1 minute). Also
+caused by a cold local model (18 to 22 s for its first answer) or two local requests at once.
+
+### DegradedSlowBurn
+
+**Warning.** At least 60% of requests over 6 hours and 30 minutes (demo: 5 minutes and 1 minute) were answered by the local
+model or routed around the cloud. Look at `route_reason` in the report: `quota_cap` means the day's free quota is used up
+(it resets at 00:00 UTC); `breaker_path` or `breaker_account` means the cloud failed (see `CloudTiersDown`).
+
+### CloudTiersDown
+
+**Warning.** The `path` or `account` breaker is open, so requests skip both cloud models and the local model answers. `path`:
+both cloud models failed in one request (network, Cloudflare or the provider); a probe goes through after 60 s and closes it
+when the cloud answers. `account`: a 401, 402, 403 or account 429; check the OpenRouter key and account (§6).
+
+### ServingOnlyFromT3
+
+**Warning.** In the last 5 minutes (demo: 1 minute) at least three requests were answered, all by the local model. Answers
+come from a much smaller model. Causes: an open breaker (see `CloudTiersDown`) or the quota cap (see `QuotaNearCap`).
+
+### QuotaNearCap
+
+**Warning.** Today's counted upstream calls have reached 80% of the cap (32 of 40). At the cap every request goes to the
+local model until 00:00 UTC. Slow down or accept local answers; do not raise the cap above OpenRouter's 50.
+
+### GatewayDown
+
+**Critical.** The gateway answered its health check earlier and no longer does. If you stopped it on purpose, stop the
+monitoring first next time (§7). Otherwise read the gateway's shell, then start it again with `run_gateway.ps1`.
+
+### ExporterDown
+
+**Critical.** Prometheus cannot read the exporter, so nothing about the gateway is being watched. Read
+`monitoring\runtime\logs\exporter.err.log`, then stop and start the monitoring.
+
+### GatewayLogUnreadable
+
+**Warning.** The gateway's database exists but the exporter has not been able to read it for more than a minute (demo: 15 s).
+Read `monitoring\runtime\logs\exporter.err.log`. The gateway itself keeps working; only the monitoring is blind.
+
+### GatewayAbsorbedErrors
+
+**Warning.** The gateway counted errors it absorbed: a log row it could not write (`log_errors`) or a check that failed and
+was sent to the local model (`policy_errors`). Requests were still answered. Read the gateway's shell for the traceback;
+`scripts\report.py <run_id>` shows the counts.
+
+## 9. Do not
 
 - Delete or edit `data\real.db`: it holds the daily count.
 - Bind the gateway to anything but `127.0.0.1`.
