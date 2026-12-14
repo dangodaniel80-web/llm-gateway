@@ -3,13 +3,15 @@ from datetime import datetime, timezone
 
 import demo_alerts as da
 
-EXPECTED = {"LatencyFastBurn", "LatencySlowBurn", "CloudTiersDown", "ServingOnlyFromT3", "DegradedSlowBurn"}
+NOTIFY = {"LatencyFastBurn", "LatencySlowBurn", "CloudTiersDown", "ServingOnlyFromT3", "DegradedSlowBurn"}
+SILENT = {"FailoverRateHigh"}
 
 
 def test_phases_match_the_plan():
     assert [(p.name, p.start_s) for p in da.PHASES] == [("healthy", 0), ("t1-hang", 120), ("cloud-down", 360), ("recovered", 660)]
     assert da.PHASES[1].faults == (("t1", "hang", None),)
-    assert set().union(*(p.expect for p in da.PHASES)) == EXPECTED
+    assert set().union(*(p.expect for p in da.PHASES)) == NOTIFY
+    assert set().union(*(p.expect_silent for p in da.PHASES)) == SILENT
     assert da.END_MAX_S == 1020
 
 
@@ -31,8 +33,9 @@ def test_popups_are_timed_from_the_run_start():
 def good_run() -> dict:
     t = {"LatencyFastBurn": {"fired_s": 200, "resolved_s": 400}, "LatencySlowBurn": {"fired_s": 260, "resolved_s": 450},
          "CloudTiersDown": {"fired_s": 370, "resolved_s": 720}, "ServingOnlyFromT3": {"fired_s": 430, "resolved_s": 730},
-         "DegradedSlowBurn": {"fired_s": 560, "resolved_s": 700}}
-    pops = [{"alertname": n, "status": s, "shown_s": 1.0, "shown": True} for n in EXPECTED for s in ("firing", "resolved")]
+         "DegradedSlowBurn": {"fired_s": 560, "resolved_s": 700},
+         "FailoverRateHigh": {"fired_s": 180, "resolved_s": 690}}
+    pops = [{"alertname": n, "status": s, "shown_s": 1.0, "shown": True} for n in NOTIFY for s in ("firing", "resolved")]
     return dict(t=t, phases=da.PHASES, telegram_sent=10, telegram_failed=0, popup_lines=pops, mock_counts={"t1": 50, "t2": 40},
                 log_attempts={"t1": 50, "t2": 40}, real_today_before=7, real_today_after=7)
 
@@ -61,6 +64,12 @@ def test_each_broken_expectation_fails_its_own_check():
     assert any("pop-up" in n for n in failed(popup_lines=no_resolved))
     assert any("upstream" in n for n in failed(mock_counts={"t1": 51, "t2": 40}))
     assert any("real.db" in n for n in failed(real_today_after=8))
+
+
+def test_silent_alert_with_popup_fails():
+    run = good_run()
+    bad_pops = run["popup_lines"] + [{"alertname": "FailoverRateHigh", "status": "firing", "shown_s": 1.0, "shown": True}]
+    assert any("silent" in n.lower() for n in failed(popup_lines=bad_pops))
 
 
 def test_an_absent_real_db_both_times_is_fine():

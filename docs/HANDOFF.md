@@ -45,11 +45,15 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
   memory measured: 620 MB idle.
 - Bug fixed in `scripts/run_monitoring.ps1`: Grafana data/logs/plugins directories were not created before
   start; also improved error reporting to show stdout when stderr is empty.
-- Final check: 388 pytest passed, 16 skipped; promtool SUCCESS for both rule files; secret scan PASS.
+- demo_alerts.py: expectations split into notify (Telegram + pop-up) and silent (fires and resolves,
+  no notification). FailoverRateHigh is silent in t1-hang. New check: "silent alerts sent no notification".
+  10 unit tests pass (TDD: 4 failed first).
+- Final check: 389 pytest passed, 16 skipped; promtool SUCCESS for both rule files; secret scan PASS.
 
 ## Next step
 
-Everything that does not need the owner is done. The owner will:
+Prove real-scale RED: temporarily remove FailoverRateHigh from rules-real.yml, promtool FAIL, restore, PASS.
+Then update demo-script.md for Grafana, run full test suite. The owner will:
 1. Record `a1-mock-002` with `docs/demo-script.md` (phone must be in the shot for Telegram timing).
 2. Enter phone arrival times by hand in the verdict.
 3. Merge `feat/monitoring` into `main` when ready.

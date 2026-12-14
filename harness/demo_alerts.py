@@ -43,11 +43,13 @@ class DemoPhase:
     start_s: int
     faults: tuple
     expect: frozenset
+    expect_silent: frozenset = frozenset()
 
 
 PHASES = (
     DemoPhase("healthy", 0, (), frozenset()),
-    DemoPhase("t1-hang", 120, (("t1", "hang", None),), frozenset({"LatencyFastBurn", "LatencySlowBurn"})),
+    DemoPhase("t1-hang", 120, (("t1", "hang", None),), frozenset({"LatencyFastBurn", "LatencySlowBurn"}),
+              expect_silent=frozenset({"FailoverRateHigh"})),
     DemoPhase("cloud-down", 360, (("t1", "503", None), ("t2", "503", None)),
               frozenset({"CloudTiersDown", "ServingOnlyFromT3", "DegradedSlowBurn"})),
     DemoPhase("recovered", 660, (("t1", "ok", None), ("t2", "ok", None)), frozenset()),
@@ -85,12 +87,14 @@ def _window(phases: tuple, i: int) -> tuple:
 
 def judge(t: dict, phases: tuple, telegram_sent: int, telegram_failed: int, popup_lines: list, mock_counts: dict,
           log_attempts: dict, real_today_before: Optional[int], real_today_after: Optional[int]) -> list:
-    expected = set().union(*(p.expect for p in phases))
+    notify = set().union(*(p.expect for p in phases))
+    silent = set().union(*(p.expect_silent for p in phases))
+    expected = notify | silent
     checks = [Check("no alert fired in the healthy phase", not any(v["fired_s"] < phases[1].start_s for v in t.values()),
                     ", ".join(f"{n} at {v['fired_s']} s" for n, v in t.items() if v["fired_s"] < phases[1].start_s))]
     for i, p in enumerate(phases):
         lo, hi = _window(phases, i)
-        for name in sorted(p.expect):
+        for name in sorted(p.expect | p.expect_silent):
             fired = t.get(name, {}).get("fired_s")
             checks.append(Check(f"{name} fired in the {p.name} phase ({lo} to {hi} s)", fired is not None and lo <= fired < hi,
                                 f"fired at {fired} s" if fired is not None else "never fired"))
@@ -98,11 +102,13 @@ def judge(t: dict, phases: tuple, telegram_sent: int, telegram_failed: int, popu
     checks.append(Check("every alert that fired was resolved before the end", not stuck, ", ".join(stuck)))
     others = sorted(set(t) - expected)
     checks.append(Check("no other alert fired", not others, ", ".join(others)))
-    checks.append(Check(f"Telegram: no failed send, and at least {2 * len(expected)} sends (a firing and a resolved per alert)",
-                        telegram_failed == 0 and telegram_sent >= 2 * len(expected), f"{telegram_sent} sent, {telegram_failed} failed"))
+    checks.append(Check(f"Telegram: no failed send, and at least {2 * len(notify)} sends (a firing and a resolved per alert)",
+                        telegram_failed == 0 and telegram_sent >= 2 * len(notify), f"{telegram_sent} sent, {telegram_failed} failed"))
     shown = {(l["alertname"], l["status"]) for l in popup_lines if l.get("shown")}
-    missing = sorted(f"{n} {s}" for n in expected for s in ("firing", "resolved") if (n, s) not in shown)
-    checks.append(Check("a firing and a resolved pop-up shown for every expected alert", not missing, ", ".join(missing)))
+    missing = sorted(f"{n} {s}" for n in notify for s in ("firing", "resolved") if (n, s) not in shown)
+    checks.append(Check("a firing and a resolved pop-up shown for every notify alert", not missing, ", ".join(missing)))
+    leaked = sorted(n for n in silent if any(l.get("shown") and l["alertname"] == n for l in popup_lines))
+    checks.append(Check("silent alerts sent no notification", not leaked, ", ".join(leaked)))
     checks.append(Check("the mock upstream saw exactly the T1 and T2 attempts in the log (no other upstream call)",
                         mock_counts == log_attempts, f"mock {mock_counts}, log {log_attempts}"))
     checks.append(Check("data/real.db's count for today is unchanged", real_today_before == real_today_after,
@@ -235,7 +241,7 @@ def measure(t: dict, phase_at: dict, rec: Recorder, pops: list) -> dict:
     sends = rises(rec.telegram)
     out = {}
     for i, p in enumerate(PHASES):
-        for name in sorted(p.expect):
+        for name in sorted(p.expect | p.expect_silent):
             seen = t.get(name)
             if not seen:
                 out[name] = {"fired": False}
@@ -348,7 +354,7 @@ def run(run_id: str, min_free_mb: int, results: Path = ROOT / "results") -> int:
     runinfo = {"run_id": run_id, "scenario": "A1", "title": "Monitoring: T1 hangs, then T1 and T2 fail, then recover", "mode": "mock",
                "harness": HARNESS_VERSION, "started_utc": started.isoformat(timespec="seconds"), "finished_utc": finished.isoformat(timespec="seconds"),
                "duration_s": round((finished - started).total_seconds(), 1), "n_sent": len(lines), "git": faults.git_state(),
-               "phases": [asdict(p) | {"expect": sorted(p.expect)} for p in PHASES], "phase_started_s": phase_at, "machine": machine,
+               "phases": [asdict(p) | {"expect": sorted(p.expect), "expect_silent": sorted(p.expect_silent)} for p in PHASES], "phase_started_s": phase_at, "machine": machine,
                "ram": {"floor_mb": min_free_mb, "min_available_mb": watch.min_mb}, "mock_requests_seen": mock_stats, "aborted": aborted}
     (out_dir / "client.jsonl").write_text("".join(json.dumps(l) + "\n" for l in lines), encoding="utf-8")
     (out_dir / "run.json").write_text(json.dumps(runinfo, indent=2) + "\n", encoding="utf-8")
