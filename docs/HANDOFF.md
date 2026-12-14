@@ -14,9 +14,11 @@ Branch `feat/monitoring` (not pushed, not merged). Spec `docs/monitoring-spec.md
 - Step 3 (2026-12-14, after step 2): `pytest tests -q` 388 passed, 16 skipped; `promtool test rules` SUCCESS for
   `rules-real.test.yml` and `rules-demo.test.yml` (exit 0 each); `gateway/` unchanged.
 
+- Step 4: `docs/demo-script.md`, a 2-minute recording script for run `a1-mock-002`.
+
 ## Next
-3. Step 4: `docs/demo-script.md`.
-4. Later: Grafana (an install was started on 2026-12-14 and may have finished in git-ignored `tools\grafana`; check with
+1. Record the demo with `docs/demo-script.md`; enter the phone arrival times by hand.
+2. Later: Grafana (an install was started on 2026-12-14 and may have finished in git-ignored `tools\grafana`; check with
    `Test-Path tools\grafana\bin\grafana.exe`, then start with `-Grafana` and open http://127.0.0.1:3000/d/llm-gateway),
    the FailoverRateHigh alert, re-running the demo (`a1-mock-002`), pushing to GitHub.
 
