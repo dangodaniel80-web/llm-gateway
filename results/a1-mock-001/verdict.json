@@ -96,45 +96,45 @@
         "fired_after_fault_s": 46.6,
         "telegram_sent_after_fault_s": 52.1,
         "popup_after_fault_s": 52.3,
-        "resolved_after_recovery_s": -293.8,
-        "telegram_resolved_after_recovery_s": -288.4,
-        "popup_resolved_after_recovery_s": null
+        "resolved_after_fault_end_s": 6.3,
+        "telegram_resolved_after_fault_end_s": 11.7,
+        "popup_resolved_after_fault_end_s": 22.0
       },
       "LatencySlowBurn": {
         "fault_phase": "t1-hang",
         "fired_after_fault_s": 72.5,
         "telegram_sent_after_fault_s": 76.8,
         "popup_after_fault_s": 77.3,
-        "resolved_after_recovery_s": -243.1,
-        "telegram_resolved_after_recovery_s": -237.8,
-        "popup_resolved_after_recovery_s": null
+        "resolved_after_fault_end_s": 57.0,
+        "telegram_resolved_after_fault_end_s": 62.3,
+        "popup_resolved_after_fault_end_s": 77.0
       },
       "CloudTiersDown": {
         "fault_phase": "cloud-down",
         "fired_after_fault_s": 6.3,
         "telegram_sent_after_fault_s": 11.7,
         "popup_after_fault_s": 12.0,
-        "resolved_after_recovery_s": 11.4,
-        "telegram_resolved_after_recovery_s": 31.8,
-        "popup_resolved_after_recovery_s": 41.8
+        "resolved_after_fault_end_s": 11.4,
+        "telegram_resolved_after_fault_end_s": 31.8,
+        "popup_resolved_after_fault_end_s": 41.8
       },
       "DegradedSlowBurn": {
         "fault_phase": "cloud-down",
         "fired_after_fault_s": 171.7,
         "telegram_sent_after_fault_s": 177.1,
         "popup_after_fault_s": 176.9,
-        "resolved_after_recovery_s": 37.1,
-        "telegram_resolved_after_recovery_s": 41.4,
-        "popup_resolved_after_recovery_s": 56.9
+        "resolved_after_fault_end_s": 37.1,
+        "telegram_resolved_after_fault_end_s": 41.4,
+        "popup_resolved_after_fault_end_s": 56.9
       },
       "ServingOnlyFromT3": {
         "fault_phase": "cloud-down",
         "fired_after_fault_s": 57.0,
         "telegram_sent_after_fault_s": 62.3,
         "popup_after_fault_s": 61.9,
-        "resolved_after_recovery_s": 11.4,
-        "telegram_resolved_after_recovery_s": 31.8,
-        "popup_resolved_after_recovery_s": 31.9
+        "resolved_after_fault_end_s": 11.4,
+        "telegram_resolved_after_fault_end_s": 31.8,
+        "popup_resolved_after_fault_end_s": 31.9
       }
     },
     "telegram_sends": 10,
@@ -233,6 +233,7 @@
       "cloud-down": 360.4,
       "recovered": 660.5
     },
-    "phone_arrival": "not measurable from the laptop: read from the screen recording of the recorded run"
+    "phone_arrival": "not measurable from the laptop: read from the screen recording of the recorded run",
+    "intervals_note": "Recomputed 2026-12-14 after a fix: resolved times now count from the end of each alert's own fault (the next phase's start), not from the recovery. Inputs are the timeline, pop-up log and Telegram send times stored in this file. A pop-up time is when the notifier reported success, not a seen pop-up."
   }
 }

@@ -7,8 +7,11 @@ Branch `feat/monitoring` (not pushed, not merged). Spec `docs/monitoring-spec.md
 - Step 1: docs match `verdict.json` (12 checks); "pop-up" means the notifier reported success; phone arrival not yet
   confirmed by the owner.
 
+- Step 2: resolved times count from the end of each alert's own fault (`measure` in `harness/demo_alerts.py`,
+  test `test_resolved_times_count_from_the_end_of_the_alerts_own_fault`, failed first); `a1-mock-001` intervals
+  recomputed from its stored data (`intervals_note` in its `verdict.json`); bug and fix noted in `docs/results.md`.
+
 ## Next
-1. Step 2: resolved times from each fault's own end (`harness/demo_alerts.py`), test, note in `docs/results.md`.
 2. Step 3: full suite and promtool, result here.
 3. Step 4: `docs/demo-script.md`.
 4. Later: Grafana (an install was started on 2026-12-14 and may have finished in git-ignored `tools\grafana`; check with

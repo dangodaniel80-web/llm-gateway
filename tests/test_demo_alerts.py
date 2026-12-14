@@ -70,3 +70,18 @@ def test_an_absent_real_db_both_times_is_fine():
 def test_process_tree_follows_children_and_grandchildren():
     parents = {10: 1, 11: 10, 12: 11, 20: 1, 21: 20}
     assert sorted(da.process_tree(10, parents)) == [10, 11, 12]
+
+
+def test_resolved_times_count_from_the_end_of_the_alerts_own_fault():
+    class Rec:
+        telegram = [(0, 0), (370.0, 0), (372.1, 1), (700.0, 1), (702.0, 2)]
+    t = {"LatencyFastBurn": {"fired_s": 166.7, "resolved_s": 366.7}, "CloudTiersDown": {"fired_s": 366.7, "resolved_s": 671.9}}
+    pops = [{"alertname": "LatencyFastBurn", "status": "resolved", "shown_s": 382.4, "shown": True},
+            {"alertname": "CloudTiersDown", "status": "resolved", "shown_s": 702.3, "shown": True}]
+    at = {"healthy": 0.0, "t1-hang": 120.1, "cloud-down": 360.4, "recovered": 660.5}
+    m = da.measure(t, at, Rec(), pops)
+    assert m["LatencyFastBurn"]["resolved_after_fault_end_s"] == 6.3
+    assert m["LatencyFastBurn"]["telegram_resolved_after_fault_end_s"] == 11.7
+    assert m["LatencyFastBurn"]["popup_resolved_after_fault_end_s"] == 22.0
+    assert m["CloudTiersDown"]["resolved_after_fault_end_s"] == 11.4
+    assert all(v is None or v >= 0 for x in m.values() for v in x.values() if isinstance(v, float))

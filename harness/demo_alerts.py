@@ -229,17 +229,18 @@ class Recorder:
 
 
 def measure(t: dict, phase_at: dict, rec: Recorder, pops: list) -> dict:
-    """Seconds from each fault (or the recovery) to the alert firing, Telegram sent, pop-up shown, and the same for resolved.
+    """Seconds from each fault to the alert firing, Telegram sent and pop-up reported shown, and from the end of that same
+    fault (the start of the next phase) to the same three for resolved.
     Telegram sends are not labelled per alert: the time used is the first send at or after the alert changed state."""
     sends = rises(rec.telegram)
     out = {}
-    for p in PHASES:
+    for i, p in enumerate(PHASES):
         for name in sorted(p.expect):
             seen = t.get(name)
             if not seen:
                 out[name] = {"fired": False}
                 continue
-            fault, recover = phase_at[p.name], phase_at["recovered"]
+            fault, recover = phase_at[p.name], phase_at[PHASES[i + 1].name]  # a fault ends when the next phase begins
             def first(times: list, after: Optional[float]) -> Optional[float]:
                 return next((x for x in times if after is not None and x >= after), None)
             def rel(x: Optional[float], base: float) -> Optional[float]:
@@ -250,9 +251,9 @@ def measure(t: dict, phase_at: dict, rec: Recorder, pops: list) -> dict:
                 "fired_after_fault_s": rel(seen["fired_s"], fault),
                 "telegram_sent_after_fault_s": rel(first(sends, seen["fired_s"]), fault),
                 "popup_after_fault_s": rel(pop("firing", fault), fault),
-                "resolved_after_recovery_s": rel(seen["resolved_s"], recover),
-                "telegram_resolved_after_recovery_s": rel(first(sends, seen["resolved_s"]), recover),
-                "popup_resolved_after_recovery_s": rel(pop("resolved", recover), recover),
+                "resolved_after_fault_end_s": rel(seen["resolved_s"], recover),
+                "telegram_resolved_after_fault_end_s": rel(first(sends, seen["resolved_s"]), recover),
+                "popup_resolved_after_fault_end_s": rel(pop("resolved", recover), recover),
             }
     return out
 
