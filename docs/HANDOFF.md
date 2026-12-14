@@ -18,7 +18,7 @@ Branch `feat/monitoring` (not pushed, not merged). Spec `docs/monitoring-spec.md
 
 ## Next
 1. Record the demo with `docs/demo-script.md`; enter the phone arrival times by hand.
-2. Later: Grafana (an install was started on 2026-12-14 and may have finished in git-ignored `tools\grafana`; check with
+2. Later: Grafana 13.3.3 is installed in git-ignored `tools\grafana` (SHA-256 matched, 2026-12-14); not yet started; check with
    `Test-Path tools\grafana\bin\grafana.exe`, then start with `-Grafana` and open http://127.0.0.1:3000/d/llm-gateway),
    the FailoverRateHigh alert, re-running the demo (`a1-mock-002`), pushing to GitHub.
 
