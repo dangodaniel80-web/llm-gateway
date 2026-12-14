@@ -11,8 +11,10 @@ Branch `feat/monitoring` (not pushed, not merged). Spec `docs/monitoring-spec.md
   test `test_resolved_times_count_from_the_end_of_the_alerts_own_fault`, failed first); `a1-mock-001` intervals
   recomputed from its stored data (`intervals_note` in its `verdict.json`); bug and fix noted in `docs/results.md`.
 
+- Step 3 (2026-12-14, after step 2): `pytest tests -q` 388 passed, 16 skipped; `promtool test rules` SUCCESS for
+  `rules-real.test.yml` and `rules-demo.test.yml` (exit 0 each); `gateway/` unchanged.
+
 ## Next
-2. Step 3: full suite and promtool, result here.
 3. Step 4: `docs/demo-script.md`.
 4. Later: Grafana (an install was started on 2026-12-14 and may have finished in git-ignored `tools\grafana`; check with
    `Test-Path tools\grafana\bin\grafana.exe`, then start with `-Grafana` and open http://127.0.0.1:3000/d/llm-gateway),
