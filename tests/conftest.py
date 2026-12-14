@@ -2,5 +2,5 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-for sub in ("scripts", "gateway", "harness"):
+for sub in ("scripts", "gateway", "harness", "monitoring"):
     sys.path.insert(0, str(ROOT / sub))

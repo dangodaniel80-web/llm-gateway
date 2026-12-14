@@ -1,0 +1,4 @@
+{{/* Telegram message, plain text (spec 10.2): status, alert, severity, [DEMO]; each summary; the runbook link. */}}
+{{ define "gateway.telegram" }}{{ if eq .Status "firing" }}FIRING{{ else }}RESOLVED{{ end }} {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }}){{ if eq .CommonLabels.timescale "demo" }} [DEMO]{{ end }}
+{{ range .Alerts }}{{ .Annotations.summary }}
+{{ end }}{{ (index .Alerts 0).Annotations.runbook_url }}{{ end }}
