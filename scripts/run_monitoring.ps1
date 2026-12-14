@@ -208,6 +208,9 @@ function Start-Monitoring {
             $env:GF_PATHS_DATA = Join-Path $runtime 'grafana\data'
             $env:GF_PATHS_LOGS = Join-Path $runtime 'grafana\logs'
             $env:GF_PATHS_PLUGINS = Join-Path $runtime 'grafana\plugins'
+            foreach ($d in @($env:GF_PATHS_DATA, $env:GF_PATHS_LOGS, $env:GF_PATHS_PLUGINS)) {
+                New-Item -ItemType Directory -Path $d -Force | Out-Null
+            }
             $env:GF_PATHS_PROVISIONING = Join-Path $mon 'grafana\provisioning'
             $env:GF_DASHBOARDS_JSON = Join-Path $mon 'grafana\dashboards'
             $parts += Start-Part 'grafana' (Join-Path $tools 'grafana\bin\grafana.exe') @(
@@ -220,7 +223,9 @@ function Start-Monitoring {
     foreach ($part in $parts) {
         while (-not (Test-Ready $ready[$part.name])) {
             if (-not (Get-Alive $part) -or (Get-Date) -gt $deadline) {
-                $tail = Get-Content -LiteralPath (Join-Path $logs "$($part.name).err.log") -Tail 15 -ErrorAction SilentlyContinue
+                $errTail = Get-Content -LiteralPath (Join-Path $logs "$($part.name).err.log") -Tail 15 -ErrorAction SilentlyContinue
+                $outTail = Get-Content -LiteralPath (Join-Path $logs "$($part.name).out.log") -Tail 15 -ErrorAction SilentlyContinue
+                $tail = if ($errTail) { $errTail } else { $outTail }
                 Stop-Recorded
                 throw "$($part.name) did not become ready. Last lines of its error log:`n$($tail -join "`n")"
             }

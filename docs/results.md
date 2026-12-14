@@ -48,6 +48,7 @@ tokens less their cache HITs (739 + 760).
 | Recovery to resolved: alert, Telegram, pop-up reported | 11.4 s, 31.8 s, 41.8 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
 | End of the hang to resolved: alert, Telegram, pop-up reported | 6.3 s, 11.7 s, 22.0 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
 | Monitoring memory, peak, without Grafana | 233.6 MB | 142 samples | `a1-mock-001` |
+| Grafana 13.3.3 memory, idle, dashboard loaded | 620 MB | 1 | manual (`grafana-test`) |
 
 A pop-up time is when the notifier reported success, not a seen pop-up. Phone arrival: not yet confirmed by the owner.
 The driver first counted resolved times from the recovery, which made the latency alerts' negative; fixed, and this run's
