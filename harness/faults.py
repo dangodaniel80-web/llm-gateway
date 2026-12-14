@@ -157,8 +157,8 @@ class Gateway:
     """The launcher, run exactly as a user runs it, on a free port. `env` holds the scenario's overrides on top of GUARDS_OFF."""
 
     def __init__(self, mode: str, run_id: str, t1_base: Optional[str] = None, t2_base: Optional[str] = None,
-                 env: Optional[dict] = None, extra_args: tuple[str, ...] = ()) -> None:
-        self.mode, self.run_id, self.port = mode, run_id, free_port()
+                 env: Optional[dict] = None, extra_args: tuple[str, ...] = (), port: Optional[int] = None) -> None:
+        self.mode, self.run_id, self.port = mode, run_id, port or free_port()  # A1 needs 4000, where the monitoring probes
         self.url = f"http://127.0.0.1:{self.port}"
         self.db = ROOT / "data" / ("real.db" if mode == "real" else f"mock-{run_id}.db")
         self.env = {**(GUARDS_OFF if mode == "mock" else {}), **(env or {})}
