@@ -18,7 +18,7 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 | Hash | Summary |
 |------|---------|
-| (pending) | FailoverRateHigh alert added (both scales, promtool tests, runbook) |
+| `27325a1` | FailoverRateHigh alert (both scales, promtool tests, runbook, silent route) |
 | `6355d79` | Grafana dashboard verified, memory recorded, script bug fixed |
 | `a7aef0b` | Note Grafana installed and checksum-verified |
 | `72beded` | 2-minute demo recording script |
@@ -35,6 +35,8 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 - Full monitoring stack: exporter, desktop notifier, Prometheus rules (real + demo), Alertmanager config
   (Telegram + pop-up), Grafana dashboard (9 panels), PowerShell launcher with install/start/stop/status.
+- 13 alerts in both time scales: 6 SLO burn-rate, CloudTiersDown, ServingOnlyFromT3, QuotaNearCap,
+  GatewayDown, ExporterDown, GatewayLogUnreadable, GatewayAbsorbedErrors, FailoverRateHigh (info, silent).
 - Run `a1-mock-001` PASS 12 of 12 checks, 360 requests.
 - Resolved-time bug found and fixed (test failed first); intervals recomputed.
 - Docs: incident-002, demo-script, amendment-m10, monitoring-spec, monitoring-plan, results, runbook,
@@ -43,19 +45,14 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
   memory measured: 620 MB idle.
 - Bug fixed in `scripts/run_monitoring.ps1`: Grafana data/logs/plugins directories were not created before
   start; also improved error reporting to show stdout when stderr is empty.
-- FailoverRateHigh alert added: info-level, routed to a silent receiver (no notification), promtool tests
-  (fire and quiet cases) in both time scales, amtool validates both alertmanager configs, runbook entry added.
-  Demo: `rate(gateway_failovers_total[1m]) / rate(gateway_requests_total[1m]) >= 0.5` with 5 event minimum.
-  Real: same with `[1h]` and 10 event minimum.
-- 388 tests pass, 16 skipped; promtool SUCCESS for both rule files; secret scan PASS.
+- Final check: 388 pytest passed, 16 skipped; promtool SUCCESS for both rule files; secret scan PASS.
 
 ## Next step
 
-**Run the full test suite and both promtool rule tests one more time**, commit HANDOFF, push.
-
-After that:
-- The owner will record `a1-mock-002` themselves with `docs/demo-script.md` (phone must be in the shot).
-- Do NOT run or record the demo.
+Everything that does not need the owner is done. The owner will:
+1. Record `a1-mock-002` with `docs/demo-script.md` (phone must be in the shot for Telegram timing).
+2. Enter phone arrival times by hand in the verdict.
+3. Merge `feat/monitoring` into `main` when ready.
 
 ## Resume commands
 
@@ -66,7 +63,7 @@ git switch feat/monitoring
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 ```powershell
-# promtool (must be on PATH or use full path)
+# promtool
 tools\prometheus\promtool.exe test rules monitoring/prometheus/tests/rules-demo.test.yml
 tools\prometheus\promtool.exe test rules monitoring/prometheus/tests/rules-real.test.yml
 ```
@@ -77,6 +74,6 @@ tools\prometheus\promtool.exe test rules monitoring/prometheus/tests/rules-real.
 ```powershell
 # start monitoring in mock mode (without Grafana)
 .\scripts\run_monitoring.ps1 -Action start -RunId <id> -Timescale demo -GatewayPort 0 -NoTelegram
-# with Grafana
+# with Grafana (adds ~620 MB)
 .\scripts\run_monitoring.ps1 -Action start -RunId <id> -Timescale demo -GatewayPort 0 -Grafana -NoTelegram
 ```
