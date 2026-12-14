@@ -277,6 +277,12 @@ Read `monitoring\runtime\logs\exporter.err.log`. The gateway itself keeps workin
 was sent to the local model (`policy_errors`). Requests were still answered. Read the gateway's shell for the traceback;
 `scripts\report.py <run_id>` shows the counts.
 
+### FailoverRateHigh
+
+**Info (silent, no notification).** More than half of recent requests failed over from T1 to T2. T1 may be degraded but T2
+is covering. Visible on the Grafana dashboard only. Check the gateway log for T1 error patterns; if T1 is a free-tier model,
+rate limits or provider outages are the likely cause. No action needed unless T2 also degrades.
+
 ## 9. Do not
 
 - Delete or edit `data\real.db`: it holds the daily count.

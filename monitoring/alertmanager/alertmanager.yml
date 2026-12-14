@@ -8,11 +8,14 @@ route:
   group_interval: 5m
   repeat_interval: 4h
   routes:
+    - matchers: ['severity="info"']
+      receiver: silent
     - matchers: ['timescale="demo"']
       group_wait: 5s
       group_interval: 30s
       repeat_interval: 1h
 receivers:
+  - name: silent
   - name: phone-and-desktop
     telegram_configs:
       - bot_token_file: ../runtime/telegram_bot_token

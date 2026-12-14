@@ -18,7 +18,8 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 | Hash | Summary |
 |------|---------|
-| (pending) | Grafana dashboard verified, memory recorded, script bug fixed |
+| (pending) | FailoverRateHigh alert added (both scales, promtool tests, runbook) |
+| `6355d79` | Grafana dashboard verified, memory recorded, script bug fixed |
 | `a7aef0b` | Note Grafana installed and checksum-verified |
 | `72beded` | 2-minute demo recording script |
 | `eca81cf` | Full test + promtool results in handoff |
@@ -42,21 +43,17 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
   memory measured: 620 MB idle.
 - Bug fixed in `scripts/run_monitoring.ps1`: Grafana data/logs/plugins directories were not created before
   start; also improved error reporting to show stdout when stderr is empty.
+- FailoverRateHigh alert added: info-level, routed to a silent receiver (no notification), promtool tests
+  (fire and quiet cases) in both time scales, amtool validates both alertmanager configs, runbook entry added.
+  Demo: `rate(gateway_failovers_total[1m]) / rate(gateway_requests_total[1m]) >= 0.5` with 5 event minimum.
+  Real: same with `[1h]` and 10 event minimum.
 - 388 tests pass, 16 skipped; promtool SUCCESS for both rule files; secret scan PASS.
 
 ## Next step
 
-**Add the FailoverRateHigh alert** (info-level, routed to no receiver, both time scales):
-1. Write failing promtool tests in `monitoring/prometheus/tests/rules-demo.test.yml` and `rules-real.test.yml`.
-2. Run `promtool test rules` to confirm they fail.
-3. Add the alert to `monitoring/prometheus/rules-demo.yml` and `rules-real.yml`.
-4. Run `promtool test rules` to confirm they pass.
-5. Add it to the Grafana dashboard (`monitoring/grafana/dashboards/gateway.json`) if appropriate.
-6. Run the full test suite: `.\.venv\Scripts\python.exe -m pytest tests -q`
-7. Update this file, commit, push.
+**Run the full test suite and both promtool rule tests one more time**, commit HANDOFF, push.
 
 After that:
-- Run the full test suite + both promtool rule tests one more time, commit HANDOFF, push.
 - The owner will record `a1-mock-002` themselves with `docs/demo-script.md` (phone must be in the shot).
 - Do NOT run or record the demo.
 

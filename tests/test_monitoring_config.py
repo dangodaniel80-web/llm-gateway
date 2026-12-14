@@ -16,7 +16,7 @@ PROMTOOL = ROOT / "tools" / "prometheus" / "promtool.exe"
 AMTOOL = ROOT / "tools" / "alertmanager" / "amtool.exe"
 SPEC_ALERTS = {"AvailabilityFastBurn", "AvailabilitySlowBurn", "LatencyFastBurn", "LatencySlowBurn", "DegradedSlowBurn",
                "CloudTiersDown", "ServingOnlyFromT3", "QuotaNearCap", "GatewayDown", "ExporterDown", "GatewayLogUnreadable",
-               "GatewayAbsorbedErrors"}
+               "GatewayAbsorbedErrors", "FailoverRateHigh"}
 RUNBOOK_URL = "https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#"
 
 

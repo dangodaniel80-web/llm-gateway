@@ -440,3 +440,35 @@ tests:
       - eval_time: 300s
         alertname: GatewayAbsorbedErrors
         exp_alerts: []
+  # T1 failing over to T2 at a high rate: 8 of 10 requests per step are failovers
+  - interval: 60s
+    input_series:
+      - series: "gateway_failovers_total{tier_served=\"T2\"}"
+        values: "0+8x120"
+      - series: "gateway_requests_total{tier_served=\"T2\",success=\"1\",error_class=\"none\",route_reason=\"failover\",cache_status=\"NA\"}"
+        values: "0+8x120"
+      - series: "gateway_requests_total{tier_served=\"T1\",success=\"1\",error_class=\"none\",route_reason=\"none\",cache_status=\"NA\"}"
+        values: "0+2x120"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: FailoverRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: info
+              timescale: real
+            exp_annotations:
+              summary: "More than half of recent requests failed over from T1 to T2. T1 may be degraded."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#failoverratehigh
+  # T1 failing over at a low rate: 3 of 10
+  - interval: 60s
+    input_series:
+      - series: "gateway_failovers_total{tier_served=\"T2\"}"
+        values: "0+3x120"
+      - series: "gateway_requests_total{tier_served=\"T2\",success=\"1\",error_class=\"none\",route_reason=\"failover\",cache_status=\"NA\"}"
+        values: "0+3x120"
+      - series: "gateway_requests_total{tier_served=\"T1\",success=\"1\",error_class=\"none\",route_reason=\"none\",cache_status=\"NA\"}"
+        values: "0+7x120"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: FailoverRateHigh
+        exp_alerts: []

@@ -131,6 +131,16 @@ groups:
         annotations:
           summary: "The gateway's log database exists but cannot be read."
           runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewaylogunreadable
+      - alert: FailoverRateHigh
+        expr: |
+          sum(rate(gateway_failovers_total[1h])) / sum(rate(gateway_requests_total[1h])) >= 0.5
+          and sum(increase(gateway_requests_total[1h])) >= 10
+        labels:
+          severity: info
+          timescale: real
+        annotations:
+          summary: "More than half of recent requests failed over from T1 to T2. T1 may be degraded."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#failoverratehigh
       - alert: GatewayAbsorbedErrors
         expr: |
           sum(increase(gateway_absorbed_errors_total[15m])) > 0
