@@ -1,8 +1,9 @@
 # Incident 002: the incident-001 outage, now detected (simulated)
 
-**Simulated, mock.** Run `a1-mock-001`, 2026-12-14, 360 requests (one every 2 s), verdict PASS (13 of 13 checks). A fake
+**Simulated, mock.** Run `a1-mock-001`, 2026-12-14, 360 requests (one every 2 s), verdict PASS (12 of 12 checks). A fake
 upstream on this machine served T1 and T2, a second one served T3. The monitoring ran in the demo time scale (short windows,
-alerts labelled `[DEMO]`). Times are from the run's `verdict.json`, polled every second, so each is good to about 1 s.
+alerts labelled `[DEMO]`). Times are from the run's `verdict.json`, polled every second, so each is good to about 1 s. "Pop-up" means the notifier
+reported success (Windows accepted the toast); nobody confirmed seeing each one.
 
 ## Summary
 
@@ -15,14 +16,14 @@ phone (Telegram) and the screen (a pop-up), and each sent a "resolved" message.
 |---|---|
 | 0 | Healthy: every request answered by T1. No alert |
 | 120.1 | Fault: T1 hangs. The gateway gives up after 20 s and T2 answers |
-| 166.7 | `LatencyFastBurn` fires (46.6 s after the fault); Telegram sent at 52.1 s, pop-up at 52.3 s |
+| 166.7 | `LatencyFastBurn` fires (46.6 s after the fault); Telegram sent at 52.1 s, pop-up reported at 52.3 s |
 | 192.6 | `LatencySlowBurn` fires (72.5 s); Telegram 76.8 s, pop-up 77.3 s |
 | 360.4 | Fault: T1 and T2 return 503 (the incident-001 outage). The `path` breaker opens; T3 answers |
-| 366.7 | `CloudTiersDown` fires (6.3 s after the fault); Telegram 11.7 s, pop-up 12.0 s. `LatencyFastBurn` resolves (6.3 s after the hang ended) |
-| 417.4 | `ServingOnlyFromT3` fires (57.0 s); Telegram 62.3 s, pop-up 61.9 s. `LatencySlowBurn` resolves (57.0 s after the hang ended) |
+| 366.7 | `CloudTiersDown` fires (6.3 s after the fault); Telegram 11.7 s, pop-up 12.0 s. `LatencyFastBurn` resolves (6.3 s after the hang ended; Telegram 11.7 s, pop-up 22.0 s) |
+| 417.4 | `ServingOnlyFromT3` fires (57.0 s); Telegram 62.3 s, pop-up 61.9 s. `LatencySlowBurn` resolves (57.0 s after the hang ended; Telegram 62.3 s, pop-up 77.0 s) |
 | 532.1 | `DegradedSlowBurn` fires (171.7 s); Telegram 177.1 s, pop-up 176.9 s |
 | 660.5 | Recovery: both cloud models healthy again |
-| 671.9 | `CloudTiersDown` and `ServingOnlyFromT3` resolve (11.4 s after recovery); resolved messages at 31.8 s |
+| 671.9 | `CloudTiersDown` and `ServingOnlyFromT3` resolve (11.4 s after recovery); Telegram 31.8 s; pop-ups 41.8 s and 31.9 s |
 | 697.6 | `DegradedSlowBurn` resolves (37.1 s); Telegram 41.4 s, pop-up 56.9 s |
 
 ## Impact
@@ -31,10 +32,14 @@ None of the 360 requests failed. While T1 hung, answers took about 20 s. During 
 
 ## Detection
 
-Seconds from the fault to the first notification: 12.0 (cloud down) and 52.3 (slow answers). Telegram's send is when
+Seconds from the fault to the pop-up reported shown: 12.0 (cloud down) and 52.3 (slow answers). Telegram's send is when
 Alertmanager reported success; Telegram does not label sends per alert, so each time is the first send at or after the alert
-changed state. When the message reached the phone was not measured: it comes from the recorded run. Ten Telegram sends, none
-failed; every expected alert had a firing and a resolved pop-up; no other alert fired.
+changed state. Phone arrival: not yet confirmed by the owner. Ten Telegram sends, none
+failed; the notifier reported a firing and a resolved pop-up for every expected alert; no other alert fired.
+
+Resolved times count from the end of each alert's own fault. The first version of the driver counted them from the
+recovery, which gave negative times for the latency alerts (their fault ended when T1 stopped hanging); the intervals in
+`verdict.json` were recomputed from the run's stored data after the fix (its `intervals_note`).
 
 ## Cost and footprint
 

@@ -43,12 +43,15 @@ tokens less their cache HITs (739 + 760).
 
 | What was measured | Result | n | Run id |
 |---|---|---|---|
-| T1 and T2 return 503: fault to alert, Telegram sent, pop-up | 6.3 s, 11.7 s, 12.0 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
-| T1 hangs: fault to alert, Telegram sent, pop-up | 46.6 s, 52.1 s, 52.3 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
-| Recovery to resolved: alert, Telegram, pop-up | 11.4 s, 31.8 s, 41.8 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
+| T1 and T2 return 503: fault to alert, Telegram sent, pop-up reported | 6.3 s, 11.7 s, 12.0 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
+| T1 hangs: fault to alert, Telegram sent, pop-up reported | 46.6 s, 52.1 s, 52.3 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
+| Recovery to resolved: alert, Telegram, pop-up reported | 11.4 s, 31.8 s, 41.8 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
+| End of the hang to resolved: alert, Telegram, pop-up reported | 6.3 s, 11.7 s, 22.0 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
 | Monitoring memory, peak, without Grafana | 233.6 MB | 142 samples | `a1-mock-001` |
 
-Phone arrival is not measured (laptop side only). Details: [incident-002.md](incident-002.md).
+A pop-up time is when the notifier reported success, not a seen pop-up. Phone arrival: not yet confirmed by the owner.
+The driver first counted resolved times from the recovery, which made the latency alerts' negative; fixed, and this run's
+intervals recomputed from its stored data. Details: [incident-002.md](incident-002.md).
 
 ## Weaknesses and failed expectations
 

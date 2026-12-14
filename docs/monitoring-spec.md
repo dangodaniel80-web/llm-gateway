@@ -407,7 +407,7 @@ launcher on 127.0.0.1:4000 with guards off, then sends one request every 2 s (up
 |---|---|
 | Fault set → alert firing | Prometheus `/api/v1/alerts` |
 | Fault set → Telegram sent | Alertmanager's `alertmanager_notifications_total{integration="telegram"}` rising (and `..._failed_total` not rising) |
-| Fault set → pop-up shown | `notifier.log`: the pop-up call returned |
+| Fault set → pop-up reported shown | `notifier.log`: the pop-up call returned success (not proof it was seen) |
 | Fault set → Telegram on the phone | **Not measurable from the laptop.** Read from the screen recording and entered by hand, marked "manual" |
 | Recovery → resolved | The same three sources for the resolved messages |
 | RAM of the monitoring | Working set of each monitoring process every 5 s: peak and mean per process; lowest available RAM (the harness's RAM watch, floor 512 MB) |
