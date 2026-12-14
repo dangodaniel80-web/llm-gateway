@@ -18,6 +18,9 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 | Hash | Summary |
 |------|---------|
+| (pending) | Final test suite: 389 passed, 16 skipped |
+| `524bfaf` | Demo-script: Grafana not running during demo, separate dashboard step |
+| `4ada9ed` | demo_alerts: notify/silent split, FailoverRateHigh silent in t1-hang |
 | `27325a1` | FailoverRateHigh alert (both scales, promtool tests, runbook, silent route) |
 | `6355d79` | Grafana dashboard verified, memory recorded, script bug fixed |
 | `a7aef0b` | Note Grafana installed and checksum-verified |
@@ -48,11 +51,14 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 - demo_alerts.py: expectations split into notify (Telegram + pop-up) and silent (fires and resolves,
   no notification). FailoverRateHigh is silent in t1-hang. New check: "silent alerts sent no notification".
   10 unit tests pass (TDD: 4 failed first).
+- Real-scale RED proven: removed FailoverRateHigh from rules-real.yml → promtool FAILED (expected at 1h30m,
+  got nothing); restored → SUCCESS.
+- demo-script.md: Grafana not running during the alert run (saves 620 MB), separate 30-second step afterwards.
 - Final check: 389 pytest passed, 16 skipped; promtool SUCCESS for both rule files; secret scan PASS.
 
 ## Next step
 
-Run the full test suite once more. The owner will:
+The owner will:
 1. Record `a1-mock-002` with `docs/demo-script.md` (phone must be in the shot for Telegram timing).
 2. Enter phone arrival times by hand in the verdict.
 3. Merge `feat/monitoring` into `main` when ready.
