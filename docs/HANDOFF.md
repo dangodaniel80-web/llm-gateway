@@ -52,8 +52,7 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 ## Next step
 
-Prove real-scale RED: temporarily remove FailoverRateHigh from rules-real.yml, promtool FAIL, restore, PASS.
-Then update demo-script.md for Grafana, run full test suite. The owner will:
+Run the full test suite once more. The owner will:
 1. Record `a1-mock-002` with `docs/demo-script.md` (phone must be in the shot for Telegram timing).
 2. Enter phone arrival times by hand in the verdict.
 3. Merge `feat/monitoring` into `main` when ready.

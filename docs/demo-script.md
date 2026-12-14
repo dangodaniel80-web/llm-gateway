@@ -4,8 +4,9 @@ The run itself takes about 11 minutes; record it all, then cut to the moments be
 
 ## Before recording
 
-Close heavy apps (the run needs about 1.2 GB free). Have the phone with Telegram open beside the screen. Open two PowerShell
-windows in the repo folder. Pick a new run id each time (`a1-mock-002`, then `-003`, ...).
+Close heavy apps (the run needs about 1.2 GB free). Grafana is **not** started for the run (it adds 620 MB idle; the dashboard
+is shown afterwards). Have the phone with Telegram open beside the screen. Open two PowerShell windows in the repo folder.
+Pick a new run id each time (`a1-mock-002`, then `-003`, ...).
 
 ## Script
 
@@ -20,6 +21,17 @@ windows in the repo folder. Pick a new run id each time (`a1-mock-002`, then `-0
 | 1:30 | Cut to run time 11:00, `phase recovered`, then about 11:15 to 11:45 | "RESOLVED" pop-ups and phone messages. "The cloud is back, and I'm told that too." |
 | 1:45 | Window 2 at the end | The PASS lines. "Every alert fired in its phase and resolved; no other alert; no upstream call by the monitoring." |
 | 1:55 | Window 1: `.\scripts\run_monitoring.ps1 -Action stop` | "Stop the monitoring; it removes its Telegram files." |
+
+### Grafana dashboard (30 seconds extra)
+
+Start Grafana after the run to show the dashboard without the 620 MB overhead during the alerts.
+
+| Video time | Do | Show and say |
+|---|---|---|
+| 2:00 | Window 1: `.\scripts\run_monitoring.ps1 -Action start -RunId a1-mock-002 -Timescale demo -DailyCap 100000 -Grafana -NoTelegram` | "Starting the monitoring again, now with Grafana." |
+| 2:10 | Open `http://127.0.0.1:3000/d/llm-gateway` in a browser | The dashboard. "The same data, one screen: latency, errors, failovers, tier use." |
+| 2:25 | Scroll through the panels | "Nine panels, all from the SQLite log the gateway already writes." |
+| 2:30 | Window 1: `.\scripts\run_monitoring.ps1 -Action stop` | Done. |
 
 ## After recording
 
