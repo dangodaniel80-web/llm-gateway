@@ -20,6 +20,10 @@ data/
 # Local-only notes, never committed
 private/
 
+# Monitoring binaries and runtime state (Telegram files, Prometheus and Grafana data, logs)
+tools/
+monitoring/runtime/
+
 # Results: summary.json, run.json and verdict.json per run are committed; raw exports are not
 results/*/*
 !results/*/summary.json
