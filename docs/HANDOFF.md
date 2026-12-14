@@ -18,7 +18,7 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 | Hash | Summary |
 |------|---------|
-| (pending) | Final test suite: 389 passed, 16 skipped |
+| `ef034fa` | Final test suite: 389 passed, 16 skipped |
 | `524bfaf` | Demo-script: Grafana not running during demo, separate dashboard step |
 | `4ada9ed` | demo_alerts: notify/silent split, FailoverRateHigh silent in t1-hang |
 | `27325a1` | FailoverRateHigh alert (both scales, promtool tests, runbook, silent route) |
