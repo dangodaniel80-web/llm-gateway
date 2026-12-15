@@ -1,0 +1,109 @@
+{
+  "run_id": "a1-mock-002",
+  "scenario": "A1",
+  "title": "Monitoring: T1 hangs, then T1 and T2 fail, then recover",
+  "mode": "mock",
+  "harness": "a1-1",
+  "started_utc": "2026-12-14T23:18:30+00:00",
+  "finished_utc": "2026-12-14T23:21:21+00:00",
+  "duration_s": 170.9,
+  "n_sent": 76,
+  "git": {
+    "commit": "d8feaebb9fef3465992747d11952010c8cc26f16",
+    "dirty": true
+  },
+  "phases": [
+    {
+      "name": "healthy",
+      "start_s": 0,
+      "faults": [],
+      "expect": [],
+      "expect_silent": []
+    },
+    {
+      "name": "t1-hang",
+      "start_s": 120,
+      "faults": [
+        [
+          "t1",
+          "hang",
+          null
+        ]
+      ],
+      "expect": [
+        "LatencyFastBurn",
+        "LatencySlowBurn"
+      ],
+      "expect_silent": [
+        "FailoverRateHigh"
+      ]
+    },
+    {
+      "name": "cloud-down",
+      "start_s": 360,
+      "faults": [
+        [
+          "t1",
+          "503",
+          null
+        ],
+        [
+          "t2",
+          "503",
+          null
+        ]
+      ],
+      "expect": [
+        "CloudTiersDown",
+        "DegradedSlowBurn",
+        "ServingOnlyFromT3"
+      ],
+      "expect_silent": []
+    },
+    {
+      "name": "recovered",
+      "start_s": 660,
+      "faults": [
+        [
+          "t1",
+          "ok",
+          null
+        ],
+        [
+          "t2",
+          "ok",
+          null
+        ]
+      ],
+      "expect": [],
+      "expect_silent": []
+    }
+  ],
+  "phase_started_s": {
+    "healthy": 0.0,
+    "t1-hang": 120.1
+  },
+  "machine": {
+    "python": "3.14.3",
+    "os": "Windows-10-10.0.19045-SP0",
+    "litellm": "1.112.2",
+    "ram_total_mb": 8072,
+    "ram_available_at_start_mb": 1351
+  },
+  "ram": {
+    "floor_mb": 512,
+    "min_available_mb": 344
+  },
+  "mock_requests_seen": {
+    "t1": {
+      "total": 76,
+      "ok": 60,
+      "hang": 16
+    },
+    "t2": {
+      "total": 16,
+      "ok": 16
+    }
+  },
+  "aborted": "RamAbort: available RAM fell to 508 MB, below the floor of 512 MB"
+}

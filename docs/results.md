@@ -43,16 +43,18 @@ tokens less their cache HITs (739 + 760).
 
 | What was measured | Result | n | Run id |
 |---|---|---|---|
-| T1 and T2 return 503: fault to alert, Telegram sent, pop-up reported | 6.3 s, 11.7 s, 12.0 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
-| T1 hangs: fault to alert, Telegram sent, pop-up reported | 46.6 s, 52.1 s, 52.3 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
-| Recovery to resolved: alert, Telegram, pop-up reported | 11.4 s, 31.8 s, 41.8 s (`CloudTiersDown`) | 360 | `a1-mock-001` |
-| End of the hang to resolved: alert, Telegram, pop-up reported | 6.3 s, 11.7 s, 22.0 s (`LatencyFastBurn`) | 360 | `a1-mock-001` |
-| Monitoring memory, peak, without Grafana | 233.6 MB | 142 samples | `a1-mock-001` |
+| T1 and T2 return 503: fault to alert, Telegram sent, pop-up reported, phone | 5.6 s, 10.8 s, 11.3 s, 18:58 (`CloudTiersDown`) | 360 | `a1-mock-003` |
+| T1 hangs: fault to alert, Telegram sent, pop-up reported, phone | 51.5 s, 56.7 s, 56.5 s, 18:55 (`LatencyFastBurn`) | 360 | `a1-mock-003` |
+| Recovery to resolved: alert, Telegram, pop-up reported, phone | 15.9 s, 31.5 s, 41.2 s, 19:04 (`CloudTiersDown`) | 360 | `a1-mock-003` |
+| End of the hang to resolved: alert, Telegram, pop-up reported, phone | 5.6 s, 10.8 s, 26.3 s, 18:58 (`LatencyFastBurn`) | 360 | `a1-mock-003` |
+| Silent alert (FailoverRateHigh, info): fired and resolved, no notification | fired at 161.1 s, resolved at 401.2 s | 360 | `a1-mock-003` |
+| Monitoring memory, peak, without Grafana | 230.2 MB | 148 samples | `a1-mock-003` |
 | Grafana 13.3.3 memory, idle, dashboard loaded | 620 MB | 1 | manual (`grafana-test`) |
 
-A pop-up time is when the notifier reported success, not a seen pop-up. Phone arrival: not yet confirmed by the owner.
-The driver first counted resolved times from the recovery, which made the latency alerts' negative; fixed, and this run's
-intervals recomputed from its stored data. Details: [incident-002.md](incident-002.md).
+A pop-up time is when the notifier reported success, not a seen pop-up. Phone arrival (HH:MM) confirmed by the owner from
+the phone's screen recording; Telegram shows only HH:MM, so each is good to about 60 s. All 10 notifications arrived within
+the same clock minute as the Telegram send. An earlier run (`a1-mock-001`, 12 of 12 checks, same outcome without silent-alert
+check or phone confirmation) is kept in `results/a1-mock-001/`. Details: [incident-002.md](incident-002.md).
 
 ## Weaknesses and failed expectations
 

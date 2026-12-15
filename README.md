@@ -55,7 +55,7 @@ Real mode, reports and troubleshooting are in the [runbook](docs/runbook.md). Ch
 | Return to T1 after an outage ends | 60.1 s | mock, 17 | `x10-mock-001` |
 | 10 prompts sent 4 times each | every repeat from cache, 10 upstream calls instead of 40 | real, 40 | `x9-real-004` |
 | The same check, two later runs | **failed**: 11 upstream calls, because T1 came back mid-run | real, 40 each | `x9-real-008`, `x9-real-009` |
-| Monitoring: fault to pop-up, T1 and T2 down / T1 hanging | 12.0 s / 52.3 s; all 5 alerts resolved; 233.6 MB peak RAM | mock, 360 | `a1-mock-001` |
+| Monitoring: fault to pop-up, T1 and T2 down / T1 hanging | 11.3 s / 56.5 s; 6 alerts fired (5 notified, 1 silent), all resolved; phone confirmed; 230.2 MB peak RAM | mock, 360 | `a1-mock-003` |
 
 The cache check passed in one of five judged real runs. That, and everything else that fell short, is in [docs/results.md](docs/results.md).
 

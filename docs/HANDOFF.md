@@ -18,6 +18,7 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 | Hash | Summary |
 |------|---------|
+| (pending) | Docs updated for a1-mock-003, phone times, PR to main |
 | `ef034fa` | Final test suite: 389 passed, 16 skipped |
 | `524bfaf` | Demo-script: Grafana not running during demo, separate dashboard step |
 | `4ada9ed` | demo_alerts: notify/silent split, FailoverRateHigh silent in t1-hang |
@@ -40,7 +41,9 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
   (Telegram + pop-up), Grafana dashboard (9 panels), PowerShell launcher with install/start/stop/status.
 - 13 alerts in both time scales: 6 SLO burn-rate, CloudTiersDown, ServingOnlyFromT3, QuotaNearCap,
   GatewayDown, ExporterDown, GatewayLogUnreadable, GatewayAbsorbedErrors, FailoverRateHigh (info, silent).
-- Run `a1-mock-001` PASS 12 of 12 checks, 360 requests.
+- Run `a1-mock-003` PASS 14 of 14 checks, 360 requests (headline run). Phone arrival confirmed from
+  screen recording: all 10 Telegram notifications arrived within the same minute as the send.
+  `a1-mock-002` stopped at 76 requests (incomplete, no verdict). `a1-mock-001` earlier run, 12/12 checks.
 - Resolved-time bug found and fixed (test failed first); intervals recomputed.
 - Docs: incident-002, demo-script, amendment-m10, monitoring-spec, monitoring-plan, results, runbook,
   architecture, README all updated.
@@ -58,10 +61,7 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 ## Next step
 
-The owner will:
-1. Record `a1-mock-002` with `docs/demo-script.md` (phone must be in the shot for Telegram timing).
-2. Enter phone arrival times by hand in the verdict.
-3. Merge `feat/monitoring` into `main` when ready.
+Merge `feat/monitoring` into `main`.
 
 ## Resume commands
 
