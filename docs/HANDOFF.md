@@ -18,7 +18,7 @@ Branch `feat/monitoring`, pushed to `origin/feat/monitoring`. Spec `docs/monitor
 
 | Hash | Summary |
 |------|---------|
-| (pending) | Docs updated for a1-mock-003, phone times, PR to main |
+| `8201ca8` | Docs updated for a1-mock-003, phone times, PR to main |
 | `ef034fa` | Final test suite: 389 passed, 16 skipped |
 | `524bfaf` | Demo-script: Grafana not running during demo, separate dashboard step |
 | `4ada9ed` | demo_alerts: notify/silent split, FailoverRateHigh silent in t1-hang |
