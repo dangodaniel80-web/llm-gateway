@@ -126,3 +126,8 @@ def test_ollama_down_is_true_only_when_nothing_listens():
     finally:
         srv.close()
     assert faults.ollama_down(base) is True  # the same port, now closed
+
+
+def test_gateway_takes_an_optional_fixed_port():  # the A1 demo runs its gateway on 4000, where the monitoring probes
+    import inspect
+    assert inspect.signature(faults.Gateway).parameters["port"].default is None

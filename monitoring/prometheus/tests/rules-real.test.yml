@@ -1,0 +1,474 @@
+# promtool test rules for rules-real.yml: every alert fires once and stays quiet once.
+rule_files:
+  - ../rules-real.yml
+evaluation_interval: 15s
+tests:
+  # every burn fires: 30% failed, 80% slow, 70% from T3
+  - interval: 60s
+    input_series:
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"bad\"}"
+        values: "0+3x420"
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"good\"}"
+        values: "0+7x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"bad\"}"
+        values: "0+8x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"good\"}"
+        values: "0+2x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"bad\"}"
+        values: "0+7x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"good\"}"
+        values: "0+3x420"
+    alert_rule_test:
+      - eval_time: 6h30m
+        alertname: AvailabilityFastBurn
+        exp_alerts:
+          - exp_labels:
+              slo: availability
+              severity: critical
+              timescale: real
+            exp_annotations:
+              summary: "Requests are failing: the availability budget is burning at least 14.4 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#availabilityfastburn
+      - eval_time: 6h30m
+        alertname: AvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              slo: availability
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Requests keep failing: the availability budget is burning at least 6 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#availabilityslowburn
+      - eval_time: 6h30m
+        alertname: LatencyFastBurn
+        exp_alerts:
+          - exp_labels:
+              slo: latency
+              severity: critical
+              timescale: real
+            exp_annotations:
+              summary: "Most answers take longer than 5 s: the latency budget is burning at least 14.4 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#latencyfastburn
+      - eval_time: 6h30m
+        alertname: LatencySlowBurn
+        exp_alerts:
+          - exp_labels:
+              slo: latency
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Many answers take longer than 5 s: the latency budget is burning at least 6 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#latencyslowburn
+      - eval_time: 6h30m
+        alertname: DegradedSlowBurn
+        exp_alerts:
+          - exp_labels:
+              slo: degraded
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Most requests are answered by the local model instead of the cloud: the budget is burning at least 6 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#degradedslowburn
+  # just under the fast thresholds, over the slow ones: 14% failed, 70% slow
+  - interval: 60s
+    input_series:
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"bad\"}"
+        values: "0+14x420"
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"good\"}"
+        values: "0+86x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"bad\"}"
+        values: "0+70x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"good\"}"
+        values: "0+30x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"bad\"}"
+        values: "0+59x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"good\"}"
+        values: "0+41x420"
+    alert_rule_test:
+      - eval_time: 6h30m
+        alertname: AvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: AvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              slo: availability
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Requests keep failing: the availability budget is burning at least 6 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#availabilityslowburn
+      - eval_time: 6h30m
+        alertname: LatencyFastBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: LatencySlowBurn
+        exp_alerts:
+          - exp_labels:
+              slo: latency
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Many answers take longer than 5 s: the latency budget is burning at least 6 times too fast."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#latencyslowburn
+      - eval_time: 6h30m
+        alertname: DegradedSlowBurn
+        exp_alerts: []
+  # just under every threshold: 5% failed, 29% slow, 59% from T3
+  - interval: 60s
+    input_series:
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"bad\"}"
+        values: "0+5x420"
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"good\"}"
+        values: "0+95x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"bad\"}"
+        values: "0+29x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"good\"}"
+        values: "0+71x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"bad\"}"
+        values: "0+59x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"good\"}"
+        values: "0+41x420"
+    alert_rule_test:
+      - eval_time: 6h30m
+        alertname: AvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: AvailabilitySlowBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: LatencyFastBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: LatencySlowBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: DegradedSlowBurn
+        exp_alerts: []
+  # all bad but too little traffic for the minimum
+  - interval: 60s
+    input_series:
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"bad\"}"
+        values: "0+0.02x420"
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"good\"}"
+        values: "0+0x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"bad\"}"
+        values: "0+0.02x420"
+      - series: "gateway_slo_events_total{slo=\"latency\",result=\"good\"}"
+        values: "0+0x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"bad\"}"
+        values: "0+0.02x420"
+      - series: "gateway_slo_events_total{slo=\"degraded\",result=\"good\"}"
+        values: "0+0x420"
+    alert_rule_test:
+      - eval_time: 6h30m
+        alertname: AvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: AvailabilitySlowBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: LatencyFastBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: LatencySlowBurn
+        exp_alerts: []
+      - eval_time: 6h30m
+        alertname: DegradedSlowBurn
+        exp_alerts: []
+  # failures stopped: the short windows end both availability alerts
+  - interval: 60s
+    input_series:
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"bad\"}"
+        values: "0+3x360 1080+0x60"
+      - series: "gateway_slo_events_total{slo=\"availability\",result=\"good\"}"
+        values: "0+7x420"
+    alert_rule_test:
+      - eval_time: 6h50m
+        alertname: AvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 6h50m
+        alertname: AvailabilitySlowBurn
+        exp_alerts: []
+  # path breaker open, rows fresh
+  - interval: 60s
+    input_series:
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"open\"}"
+        values: "1x30"
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"closed\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"half_open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"closed\"}"
+        values: "1x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"half_open\"}"
+        values: "0x30"
+      - series: "gateway_last_row_timestamp_seconds"
+        values: "0+60x30"
+    alert_rule_test:
+      - eval_time: 1500s
+        alertname: CloudTiersDown
+        exp_alerts:
+          - exp_labels:
+              breaker: path
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "The path breaker is open: requests skip the cloud models and go to the local model."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#cloudtiersdown
+  # path breaker open, but the newest row is too old to trust
+  - interval: 60s
+    input_series:
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"open\"}"
+        values: "1x30"
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"closed\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"half_open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"closed\"}"
+        values: "1x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"half_open\"}"
+        values: "0x30"
+      - series: "gateway_last_row_timestamp_seconds"
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 1500s
+        alertname: CloudTiersDown
+        exp_alerts: []
+  # both breakers closed
+  - interval: 60s
+    input_series:
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"closed\"}"
+        values: "1x30"
+      - series: "gateway_breaker_state{breaker=\"path\",state=\"half_open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"open\"}"
+        values: "0x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"closed\"}"
+        values: "1x30"
+      - series: "gateway_breaker_state{breaker=\"account\",state=\"half_open\"}"
+        values: "0x30"
+      - series: "gateway_last_row_timestamp_seconds"
+        values: "0+60x30"
+    alert_rule_test:
+      - eval_time: 1500s
+        alertname: CloudTiersDown
+        exp_alerts: []
+  # only T3 answered; T1 has a series but no new answers
+  - interval: 60s
+    input_series:
+      - series: "gateway_requests_total{tier_served=\"T3\",success=\"1\",error_class=\"none\",route_reason=\"breaker_path\",cache_status=\"NA\"}"
+        values: "0+2x30"
+      - series: "gateway_requests_total{tier_served=\"T1\",success=\"1\",error_class=\"none\",route_reason=\"none\",cache_status=\"NA\"}"
+        values: "50x30"
+    alert_rule_test:
+      - eval_time: 1500s
+        alertname: ServingOnlyFromT3
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Every recent request was answered by the local model (T3), none by a cloud model."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#servingonlyfromt3
+  # only T3 answered and no cloud series exists at all
+  - interval: 60s
+    input_series:
+      - series: "gateway_requests_total{tier_served=\"T3\",success=\"1\",error_class=\"none\",route_reason=\"breaker_path\",cache_status=\"NA\"}"
+        values: "0+2x30"
+    alert_rule_test:
+      - eval_time: 1500s
+        alertname: ServingOnlyFromT3
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Every recent request was answered by the local model (T3), none by a cloud model."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#servingonlyfromt3
+  # T3 answered, and T2 answered once in the window
+  - interval: 60s
+    input_series:
+      - series: "gateway_requests_total{tier_served=\"T3\",success=\"1\",error_class=\"none\",route_reason=\"breaker_path\",cache_status=\"NA\"}"
+        values: "0+2x30"
+      - series: "gateway_requests_total{tier_served=\"T2\",success=\"1\",error_class=\"none\",route_reason=\"none\",cache_status=\"NA\"}"
+        values: "50x23 51x7"
+    alert_rule_test:
+      - eval_time: 1500s
+        alertname: ServingOnlyFromT3
+        exp_alerts: []
+  # 32 of 40 upstream calls used
+  - interval: 60s
+    input_series:
+      - series: "gateway_quota_used_today"
+        values: "32x10"
+      - series: "gateway_quota_daily_cap"
+        values: "40x10"
+    alert_rule_test:
+      - eval_time: 300s
+        alertname: QuotaNearCap
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "Upstream calls today have reached 80% of the daily cap; at the cap every request goes to the local model."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#quotanearcap
+  # 31 of 40 upstream calls used
+  - interval: 60s
+    input_series:
+      - series: "gateway_quota_used_today"
+        values: "31x10"
+      - series: "gateway_quota_daily_cap"
+        values: "40x10"
+    alert_rule_test:
+      - eval_time: 300s
+        alertname: QuotaNearCap
+        exp_alerts: []
+  # the gateway was up and now fails its health check
+  - interval: 60s
+    input_series:
+      - series: "gateway_up"
+        values: "0x20"
+      - series: "gateway_seen_up"
+        values: "1x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: GatewayDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              timescale: real
+            exp_annotations:
+              summary: "The gateway stopped answering its health check on 127.0.0.1."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewaydown
+  # the gateway has not started yet
+  - interval: 60s
+    input_series:
+      - series: "gateway_up"
+        values: "0x20"
+      - series: "gateway_seen_up"
+        values: "0x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: GatewayDown
+        exp_alerts: []
+  # the exporter cannot be scraped
+  - interval: 60s
+    input_series:
+      - series: "up{job=\"gateway_exporter\"}"
+        values: "0x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ExporterDown
+        exp_alerts:
+          - exp_labels:
+              job: gateway_exporter
+              severity: critical
+              timescale: real
+            exp_annotations:
+              summary: "Prometheus cannot read the gateway exporter: the gateway is not being watched."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#exporterdown
+  # the exporter is scraped
+  - interval: 60s
+    input_series:
+      - series: "up{job=\"gateway_exporter\"}"
+        values: "1x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ExporterDown
+        exp_alerts: []
+  # the log exists and has not been read since time 0
+  - interval: 60s
+    input_series:
+      - series: "gateway_log_present"
+        values: "1x20"
+      - series: "gateway_exporter_last_read_timestamp_seconds"
+        values: "0x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: GatewayLogUnreadable
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "The gateway's log database exists but cannot be read."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewaylogunreadable
+  # the log exists and is read every sample
+  - interval: 60s
+    input_series:
+      - series: "gateway_log_present"
+        values: "1x20"
+      - series: "gateway_exporter_last_read_timestamp_seconds"
+        values: "0+60x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: GatewayLogUnreadable
+        exp_alerts: []
+  # the gateway counted a failed log write
+  - interval: 60s
+    input_series:
+      - series: "gateway_absorbed_errors_total{name=\"log_errors\"}"
+        values: "0 0 0 1 1 1 1 1"
+      - series: "gateway_absorbed_errors_total{name=\"policy_errors\"}"
+        values: "0x8"
+    alert_rule_test:
+      - eval_time: 300s
+        alertname: GatewayAbsorbedErrors
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              timescale: real
+            exp_annotations:
+              summary: "The gateway absorbed errors while logging or checking requests (log_errors or policy_errors rose)."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewayabsorbederrors
+  # no absorbed errors
+  - interval: 60s
+    input_series:
+      - series: "gateway_absorbed_errors_total{name=\"log_errors\"}"
+        values: "2x8"
+      - series: "gateway_absorbed_errors_total{name=\"policy_errors\"}"
+        values: "0x8"
+    alert_rule_test:
+      - eval_time: 300s
+        alertname: GatewayAbsorbedErrors
+        exp_alerts: []
+  # T1 failing over to T2 at a high rate: 8 of 10 requests per step are failovers
+  - interval: 60s
+    input_series:
+      - series: "gateway_failovers_total{tier_served=\"T2\"}"
+        values: "0+8x120"
+      - series: "gateway_requests_total{tier_served=\"T2\",success=\"1\",error_class=\"none\",route_reason=\"failover\",cache_status=\"NA\"}"
+        values: "0+8x120"
+      - series: "gateway_requests_total{tier_served=\"T1\",success=\"1\",error_class=\"none\",route_reason=\"none\",cache_status=\"NA\"}"
+        values: "0+2x120"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: FailoverRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: info
+              timescale: real
+            exp_annotations:
+              summary: "More than half of recent requests failed over from T1 to T2. T1 may be degraded."
+              runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#failoverratehigh
+  # T1 failing over at a low rate: 3 of 10
+  - interval: 60s
+    input_series:
+      - series: "gateway_failovers_total{tier_served=\"T2\"}"
+        values: "0+3x120"
+      - series: "gateway_requests_total{tier_served=\"T2\",success=\"1\",error_class=\"none\",route_reason=\"failover\",cache_status=\"NA\"}"
+        values: "0+3x120"
+      - series: "gateway_requests_total{tier_served=\"T1\",success=\"1\",error_class=\"none\",route_reason=\"none\",cache_status=\"NA\"}"
+        values: "0+7x120"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: FailoverRateHigh
+        exp_alerts: []

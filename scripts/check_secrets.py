@@ -16,13 +16,15 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 1_000_000
-SECRET_ENV_NAMES = "OPENROUTER_API_KEY|CF_AIG_TOKEN|LITELLM_MASTER_KEY|CF_API_TOKEN"
+SECRET_ENV_NAMES = "OPENROUTER_API_KEY|CF_AIG_TOKEN|LITELLM_MASTER_KEY|CF_API_TOKEN|TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID"
 
 LINE_RULES = [
     ("openrouter-key", re.compile(r"sk-or-[A-Za-z0-9_-]{10,}")),
     ("sk-key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}")),
     ("bearer-token", re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{20,}")),
-    ("env-assignment", re.compile(rf"\b(?:{SECRET_ENV_NAMES})\b\s*=\s*[\"']?[^<\s#\"']")),
+    ("env-assignment", re.compile(rf"\b(?:{SECRET_ENV_NAMES})\b\s*=\s*[\"']?[^<\s#\"'$]")),  # $name is a variable reference
+    ("telegram-bot-token", re.compile(r"\b\d{6,}:[A-Za-z0-9_-]{30,}")),
+    ("telegram-chat-id", re.compile(r"\bchat_id\s*:\s*-?\d{5,}")),  # a chat id belongs in a git-ignored file, never a config
 ]
 TOKEN = re.compile(r"[A-Za-z0-9+/_-]{32,}")
 HEX = re.compile(r"[0-9a-fA-F]{32,}")
@@ -54,7 +56,7 @@ def forbidden(rel: str) -> str | None:
     p = PurePosixPath(rel.replace("\\", "/"))
     if p.name == ".env" or (p.name.startswith(".env.") and p.name != ".env.example"):
         return "env-file"
-    if p.parts[0] in ("data", ".venv"):
+    if p.parts[0] in ("data", ".venv", "tools") or p.parts[:2] == ("monitoring", "runtime"):
         return "forbidden-folder"
     if p.suffix in (".db", ".sqlite", ".sqlite3"):
         return "database-file"

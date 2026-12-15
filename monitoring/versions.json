@@ -1,0 +1,11 @@
+{
+  "prometheus": {"version": "3.13.7", "file": "prometheus-3.13.7.windows-amd64.zip", "size_mb": 102.2,
+                 "url": "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.windows-amd64.zip",
+                 "sha256": "425a8f6abe9c251f3534803b45db1af59bda57449e2c294df3250b78085546a8"},
+  "alertmanager": {"version": "0.35.1", "file": "alertmanager-0.35.1.windows-amd64.zip", "size_mb": 41.5,
+                   "url": "https://github.com/prometheus/alertmanager/releases/download/v0.35.1/alertmanager-0.35.1.windows-amd64.zip",
+                   "sha256": "89deab50f465f3d7eb79f392d87493ac1972c6ffdefe617c0699458af933cfcf"},
+  "grafana": {"version": "13.3.3", "file": "grafana_13.3.3_47869993230_windows_amd64.tar.gz", "size_mb": 473.8,
+              "url": "https://dl.grafana.com/grafana/release/13.3.3/grafana_13.3.3_47869993230_windows_amd64.tar.gz",
+              "sha256": "df27f4232c0ba581c7a28552a23d0e1dfb256b8cb98c1a7366d6ec5d442625af"}
+}

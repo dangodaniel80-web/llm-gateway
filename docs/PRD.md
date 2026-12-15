@@ -35,7 +35,7 @@ Apps that call one LLM provider directly inherit that provider's failures and li
 ## 4. Non-goals
 
 - No hosted or public endpoint. The gateway is reachable at `localhost` while the laptop runs it. No gateway-level high availability.
-- No dashboard or UI of our own. Cloudflare's dashboard plus our own SQLite log and scripts are the observability surface. (So `design-system.md` is skipped.)
+- No UI for the gateway itself. Cloudflare's dashboard, our own SQLite log and scripts, and the Milestone 10 monitoring (Prometheus, Alertmanager, an optional local Grafana dashboard) are the observability surface (amendment M10). (So `design-system.md` is skipped.)
 - No paid models, purchased credits, Cloudflare Unified Billing, Guardrails, Logpush or Helicone.
 - No multi-tenant auth, user management, or per-user billing.
 - No semantic caching. Caching is exact-match only (Cloudflare's behavior).

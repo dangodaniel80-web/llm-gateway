@@ -1,0 +1,27 @@
+# Alertmanager for the gateway (docs/monitoring-spec.md section 10). scripts/run_monitoring.ps1 starts it on
+# 127.0.0.1:9093, with this folder as its working directory and its cluster port switched off.
+# Pop-ups only: loaded by run_monitoring.ps1 -NoTelegram, when .env has no Telegram values.
+route:
+  receiver: phone-and-desktop
+  group_by: [alertname, timescale]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="info"']
+      receiver: silent
+    - matchers: ['timescale="demo"']
+      group_wait: 5s
+      group_interval: 30s
+      repeat_interval: 1h
+receivers:
+  - name: silent
+  - name: phone-and-desktop
+    webhook_configs:
+      - url: http://127.0.0.1:9109/alertmanager
+        send_resolved: true
+inhibit_rules:
+  # with the gateway or the exporter down, the warnings would be stale or caused by the same thing
+  - source_matchers: ['alertname=~"GatewayDown|ExporterDown"']
+    target_matchers: ['severity="warning"']
+    equal: [timescale]

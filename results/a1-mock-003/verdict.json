@@ -1,0 +1,261 @@
+{
+  "run_id": "a1-mock-003",
+  "scenario": "A1",
+  "mode": "mock",
+  "n_sent": 360,
+  "n_rows": 360,
+  "passed": true,
+  "checks": [
+    {
+      "name": "no alert fired in the healthy phase",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "FailoverRateHigh fired in the t1-hang phase (120 to 360 s)",
+      "ok": true,
+      "detail": "fired at 161.1 s"
+    },
+    {
+      "name": "LatencyFastBurn fired in the t1-hang phase (120 to 360 s)",
+      "ok": true,
+      "detail": "fired at 171.6 s"
+    },
+    {
+      "name": "LatencySlowBurn fired in the t1-hang phase (120 to 360 s)",
+      "ok": true,
+      "detail": "fired at 196.5 s"
+    },
+    {
+      "name": "CloudTiersDown fired in the cloud-down phase (360 to 660 s)",
+      "ok": true,
+      "detail": "fired at 365.8 s"
+    },
+    {
+      "name": "DegradedSlowBurn fired in the cloud-down phase (360 to 660 s)",
+      "ok": true,
+      "detail": "fired at 530.9 s"
+    },
+    {
+      "name": "ServingOnlyFromT3 fired in the cloud-down phase (360 to 660 s)",
+      "ok": true,
+      "detail": "fired at 416.7 s"
+    },
+    {
+      "name": "every alert that fired was resolved before the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no other alert fired",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Telegram: no failed send, and at least 10 sends (a firing and a resolved per alert)",
+      "ok": true,
+      "detail": "10 sent, 0 failed"
+    },
+    {
+      "name": "a firing and a resolved pop-up shown for every notify alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "silent alerts sent no notification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the mock upstream saw exactly the T1 and T2 attempts in the log (no other upstream call)",
+      "ok": true,
+      "detail": "mock {'t1': 210, 't2': 125}, log {'t1': 210, 't2': 125}"
+    },
+    {
+      "name": "data/real.db's count for today is unchanged",
+      "ok": true,
+      "detail": "before 0, after 0"
+    }
+  ],
+  "measured": {
+    "timeline": {
+      "FailoverRateHigh": {
+        "fired_s": 161.1,
+        "resolved_s": 401.2
+      },
+      "LatencyFastBurn": {
+        "fired_s": 171.6,
+        "resolved_s": 365.8
+      },
+      "LatencySlowBurn": {
+        "fired_s": 196.5,
+        "resolved_s": 416.7
+      },
+      "CloudTiersDown": {
+        "fired_s": 365.8,
+        "resolved_s": 676.2
+      },
+      "ServingOnlyFromT3": {
+        "fired_s": 416.7,
+        "resolved_s": 676.2
+      },
+      "DegradedSlowBurn": {
+        "fired_s": 530.9,
+        "resolved_s": 696.0
+      }
+    },
+    "intervals": {
+      "FailoverRateHigh": {
+        "fault_phase": "t1-hang",
+        "fired_after_fault_s": 41.0,
+        "telegram_sent_after_fault_s": 56.7,
+        "popup_after_fault_s": null,
+        "resolved_after_fault_end_s": 41.0,
+        "telegram_resolved_after_fault_end_s": 60.7,
+        "popup_resolved_after_fault_end_s": null
+      },
+      "LatencyFastBurn": {
+        "fault_phase": "t1-hang",
+        "fired_after_fault_s": 51.5,
+        "telegram_sent_after_fault_s": 56.7,
+        "popup_after_fault_s": 56.5,
+        "resolved_after_fault_end_s": 5.6,
+        "telegram_resolved_after_fault_end_s": 10.8,
+        "popup_resolved_after_fault_end_s": 26.3
+      },
+      "LatencySlowBurn": {
+        "fault_phase": "t1-hang",
+        "fired_after_fault_s": 76.4,
+        "telegram_sent_after_fault_s": 81.6,
+        "popup_after_fault_s": 81.4,
+        "resolved_after_fault_end_s": 56.5,
+        "telegram_resolved_after_fault_end_s": 60.7,
+        "popup_resolved_after_fault_end_s": 81.4
+      },
+      "CloudTiersDown": {
+        "fault_phase": "cloud-down",
+        "fired_after_fault_s": 5.6,
+        "telegram_sent_after_fault_s": 10.8,
+        "popup_after_fault_s": 11.3,
+        "resolved_after_fault_end_s": 15.9,
+        "telegram_resolved_after_fault_end_s": 31.5,
+        "popup_resolved_after_fault_end_s": 41.2
+      },
+      "DegradedSlowBurn": {
+        "fault_phase": "cloud-down",
+        "fired_after_fault_s": 170.7,
+        "telegram_sent_after_fault_s": 175.8,
+        "popup_after_fault_s": 176.4,
+        "resolved_after_fault_end_s": 35.7,
+        "telegram_resolved_after_fault_end_s": 40.8,
+        "popup_resolved_after_fault_end_s": 56.2
+      },
+      "ServingOnlyFromT3": {
+        "fault_phase": "cloud-down",
+        "fired_after_fault_s": 56.5,
+        "telegram_sent_after_fault_s": 60.7,
+        "popup_after_fault_s": 61.3,
+        "resolved_after_fault_end_s": 15.9,
+        "telegram_resolved_after_fault_end_s": 31.5,
+        "popup_resolved_after_fault_end_s": 31.2
+      }
+    },
+    "telegram_sends": 10,
+    "telegram_failed": 0,
+    "webhook_sends": 10,
+    "popups": [
+      {
+        "alertname": "LatencyFastBurn",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 176.639
+      },
+      {
+        "alertname": "LatencySlowBurn",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 201.475
+      },
+      {
+        "alertname": "CloudTiersDown",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 371.488
+      },
+      {
+        "alertname": "LatencyFastBurn",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 386.518
+      },
+      {
+        "alertname": "ServingOnlyFromT3",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 421.464
+      },
+      {
+        "alertname": "LatencySlowBurn",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 441.559
+      },
+      {
+        "alertname": "DegradedSlowBurn",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 536.557
+      },
+      {
+        "alertname": "ServingOnlyFromT3",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 691.515
+      },
+      {
+        "alertname": "CloudTiersDown",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 701.515
+      },
+      {
+        "alertname": "DegradedSlowBurn",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 716.496
+      }
+    ],
+    "monitoring_memory": {
+      "exporter": {
+        "peak_mb": 52.1,
+        "mean_mb": 51.3,
+        "samples": 148
+      },
+      "notifier": {
+        "peak_mb": 42.8,
+        "mean_mb": 41.9,
+        "samples": 148
+      },
+      "alertmanager": {
+        "peak_mb": 54.4,
+        "mean_mb": 52.1,
+        "samples": 148
+      },
+      "prometheus": {
+        "peak_mb": 80.9,
+        "mean_mb": 74.3,
+        "samples": 148
+      }
+    },
+    "monitoring_memory_total_peak_mb": 230.2,
+    "min_available_ram_mb": 718,
+    "poll_errors": 0,
+    "phase_started_s": {
+      "healthy": 0.0,
+      "t1-hang": 120.1,
+      "cloud-down": 360.2,
+      "recovered": 660.3
+    },
+    "phone_arrival": "not measurable from the laptop: read from the screen recording of the recorded run"
+  }
+}

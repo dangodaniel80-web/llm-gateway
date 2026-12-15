@@ -41,7 +41,7 @@ A client sends an OpenAI-style `POST /v1/chat/completions` to the **gateway endp
 | NFR-4 Resources | Must run beside Ollama in 7.9 GB RAM. Report peak RAM during runs; abort a run if available RAM < 512 MB (amended from 1 GB, [amendment-m7.md](amendment-m7.md) C9). |
 | NFR-5 Reliability | An error in the quota or budget guard **degrades to T3** (it must never fall through to unguarded upstream calls, NFR-2). Errors in other plugin work (metadata injection, response annotation) fail open and are counted (`policy_errors`). The log write is best-effort and counted (`log_errors`). Restart restores quota counters from SQLite. |
 | NFR-6 Determinism | Same config + same prompts file + same run id → same scenario sequence. Fault injection is scripted, not manual (except the one real "internet off" run). |
-| NFR-7 Portability | Windows 10, PowerShell, Python (3.14.3 installed; fallback 3.12 via `uv` **[TEST S8]**). Third-party Python deps limited to `litellm[proxy]` and `pytest` **[INF]**; harness, mock upstream and report use the standard library. |
+| NFR-7 Portability | Windows 10, PowerShell, Python (3.14.3 installed; fallback 3.12 via `uv` **[TEST S8]**). Third-party Python deps limited to `litellm[proxy]` and `pytest` **[INF]**, plus `prometheus-client` for the monitoring's exporter only (amendment M10); harness, mock upstream and report use the standard library. |
 | NFR-8 Observability | Every §8 metric derivable from the SQLite log alone, so Cloudflare's 7-day retention never limits the evidence. |
 | NFR-9 Security | See §9. |
 
@@ -150,7 +150,7 @@ Targets are the PRD's proposed goals. Every value is computed from `results/<run
 | SLO | Definition |
 |---|---|
 | Success | HTTP 200 **and** non-empty `choices[0].message.content` |
-| Availability | `successes / (requests − intentional_rejects)`; intentional rejects are C1 429s |
+| Availability | `successes / (requests − intentional_rejects − caller_errors)`; intentional rejects are C1 429s; caller errors are `error_class` = `caller` (400, 413, 422; amendment M10) |
 | Error rate after fallback | `(non-success − intentional_rejects) / (requests − intentional_rejects)` |
 | Error rate before fallback | Among requests that were *not* routed around, the share whose first attempt failed. Cross-check by a run with fallbacks disabled (L3) |
 | Latency p50 / p95 | `total_ms` of served requests (a tier is recorded; failed and rejected requests are not latencies of an answer), split by tier served, by cache `HIT` vs `MISS` (T1 and T2 only), and warm vs cold T3 (amendment B3) |
@@ -249,6 +249,7 @@ Run in this order: S8, S9, S1a, S2, S10a, S3, S4, S1b, S5, S10b. Nothing downstr
 6. **Implementation-plan amendments P1–P4 (approved 2026-12-07 with `implementation-plan.md`):** P1 splits S1 into S1a (direct to Cloudflare) and S1b (through LiteLLM) and S10 into S10a and S10b, with the order in §11; P2 raises the spike cost to ≈ 26 calls (§10); P3 gives X9 prompts a nonce derived from the run id (§10); P4 adds the mock faults `malformed` and `empty` (architecture §10) and the "Malformed response" row in §4.2.
 7. **Amendment P5 (approved and applied 2026-12-07, after Milestone 2):** NFR-1 no longer relies on Cloudflare's "Require provider credentials" (`byok_only`) being on. A request with no provider key was forwarded and refused by OpenRouter, not by Cloudflare (S1a, finding F6), and the dashboard has no such toggle. NFR-1 now rests on what was verified: no provider keys stored in the gateway, "Unified Billing for third-party providers" off, no credits. The same wording change is applied in the PRD (US9 and the "Accidental charge" risk), architecture §8, §11 and §14, and the implementation plan (M2 and §7). Proposal and evidence: `amendment-p5.md`.
 8. **Amendment M3 (approved and applied 2026-12-07, after Milestone 3):** FR-10 lists the checks the code makes (string `role`, no streaming, both token keys capped, integer values). Architecture §6, §7 and §10 are aligned to the Milestone 3 code: `classify(status, exc, tier)` with a `local` class, `decide_route` as the pre-call decision, `Attempt` in place of `RequestState`, the `guard_error` route reason, and the mock's stats endpoint, seed and `p` on every mode. Wording that described the project's purpose and audience is replaced by neutral wording in the PRD, TRD, architecture and plan. Proposal: `amendment-m3.md`.
+9. **Amendment M10 (approved and applied 2026-12-14, Milestone 10):** availability in §8 also leaves out caller errors (400, 413, 422), and NFR-7 allows `prometheus-client` for the monitoring's exporter only. The monitoring reads the log read-only and changes no gateway behaviour. Spec: `monitoring-spec.md`; amendment: `amendment-m10.md`.
 
 ## 14. Glossary additions
 

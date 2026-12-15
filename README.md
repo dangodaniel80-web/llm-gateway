@@ -55,12 +55,13 @@ Real mode, reports and troubleshooting are in the [runbook](docs/runbook.md). Ch
 | Return to T1 after an outage ends | 60.1 s | mock, 17 | `x10-mock-001` |
 | 10 prompts sent 4 times each | every repeat from cache, 10 upstream calls instead of 40 | real, 40 | `x9-real-004` |
 | The same check, two later runs | **failed**: 11 upstream calls, because T1 came back mid-run | real, 40 each | `x9-real-008`, `x9-real-009` |
+| Monitoring: fault to pop-up, T1 and T2 down / T1 hanging | 11.3 s / 56.5 s; 6 alerts fired (5 notified, 1 silent), all resolved; phone confirmed; 230.2 MB peak RAM | mock, 360 | `a1-mock-003` |
 
 The cache check passed in one of five judged real runs. That, and everything else that fell short, is in [docs/results.md](docs/results.md).
 
-## Status (2026-12-10)
+## Status (2026-12-14)
 
-Built and run. Open: one manual scenario (X5c, network adapter off; [docs/manual-runs.md](docs/manual-runs.md)), the quota's exact reset time (spike S5), and the proposed change C13 ([docs/amendment-m7.md](docs/amendment-m7.md)). Licence: [MIT](LICENSE).
+Built and run, with monitoring and alerts (Milestone 10; `.\scripts\run_monitoring.ps1`, [runbook](docs/runbook.md) §7). Open: one manual scenario (X5c, network adapter off; [docs/manual-runs.md](docs/manual-runs.md)), the quota's exact reset time (spike S5), and the proposed change C13 ([docs/amendment-m7.md](docs/amendment-m7.md)). Licence: [MIT](LICENSE).
 
 ## Documents
 
@@ -69,6 +70,8 @@ Built and run. Open: one manual scenario (X5c, network adapter off; [docs/manual
 | [docs/case-study.md](docs/case-study.md) | The problem, the design, what was measured and what went wrong |
 | [docs/runbook.md](docs/runbook.md) | Set up, operate, troubleshoot |
 | [docs/incident-001.md](docs/incident-001.md) | One simulated outage: timeline, detection, mitigation, lessons |
+| [docs/incident-002.md](docs/incident-002.md) | The same outage, now detected: alert and notification times |
+| [docs/monitoring-spec.md](docs/monitoring-spec.md), [docs/monitoring-plan.md](docs/monitoring-plan.md) | Monitoring and alerting: design, SLOs, build plan |
 | [docs/results.md](docs/results.md) | Measured results with weaknesses; per-run tables in [docs/results-tables.md](docs/results-tables.md) |
 | [docs/PRD.md](docs/PRD.md) | What and why |
 | [docs/TRD.md](docs/TRD.md) | Requirements, failure handling, tests, spikes |
@@ -77,4 +80,4 @@ Built and run. Open: one manual scenario (X5c, network adapter off; [docs/manual
 | [docs/spikes.md](docs/spikes.md) | Live-test results and the quota ledger |
 | [docs/settings.md](docs/settings.md) | Every exact setting, with its source and evidence tag |
 | [docs/screenshots.md](docs/screenshots.md) | Dashboard screenshots and what each shows |
-| [docs/amendment-m6.md](docs/amendment-m6.md), [docs/amendment-m7.md](docs/amendment-m7.md) | Spec changes found while building |
+| [docs/amendment-m6.md](docs/amendment-m6.md), [docs/amendment-m7.md](docs/amendment-m7.md), [docs/amendment-m10.md](docs/amendment-m10.md) | Spec changes found while building |

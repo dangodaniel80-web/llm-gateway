@@ -114,7 +114,8 @@ def summarize(rows: list[dict], price, client_lines: Optional[list[dict]] = None
     modes = sorted({r["mode"] for r in rows})
     rejects = sum(r["intentional_reject"] for r in rows)
     successes = sum(r["success"] for r in rows)
-    effective = n - rejects
+    caller = sum(r["error_class"] == "caller" for r in rows)  # amendment M10: a caller's own error (400, 413, 422) is not counted
+    effective = n - rejects - caller
     first_attempts = [r["first_attempt_ok"] for r in rows if r["first_attempt_ok"] is not None]
     served = [r for r in rows if r["tier_served"] and r["total_ms"] is not None]
     cacheable = [r for r in served if r["tier_served"] in CLOUD and r["cache_status"] in ("HIT", "MISS")]
@@ -144,6 +145,7 @@ def summarize(rows: list[dict], price, client_lines: Optional[list[dict]] = None
         "slo": {
             "successes": successes,
             "intentional_rejects": rejects,
+            "caller_errors": caller,
             "availability": {"value": ratio(successes, effective), "n": effective},
             "error_rate_after_fallback": {"value": ratio(effective - successes, effective), "n": effective},
             "error_rate_before_fallback": {"value": ratio(first_attempts.count(0), len(first_attempts)), "n": len(first_attempts)},
@@ -239,7 +241,7 @@ def render(s: dict) -> str:
     if mode == "mock":
         out.append("Mock upstream: these numbers describe the gateway against a fake upstream, never the real path.")
     out += ["", "SLO (TRD 8)",
-            f"  successes                  {slo['successes']} of {s['n_requests']}   (intentional rejects: {slo['intentional_rejects']})",
+            f"  successes                  {slo['successes']} of {s['n_requests']}   (intentional rejects: {slo['intentional_rejects']}, caller errors: {slo['caller_errors']})",
             f"  availability               {_rate(slo['availability'])}",
             f"  error rate after fallback  {_rate(slo['error_rate_after_fallback'])}",
             f"  error rate before fallback {_rate(slo['error_rate_before_fallback'])}   (first attempt failed, requests not routed around)",

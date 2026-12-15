@@ -1,0 +1,239 @@
+{
+  "run_id": "a1-mock-001",
+  "scenario": "A1",
+  "mode": "mock",
+  "n_sent": 360,
+  "n_rows": 360,
+  "passed": true,
+  "checks": [
+    {
+      "name": "no alert fired in the healthy phase",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "LatencyFastBurn fired in the t1-hang phase (120 to 360 s)",
+      "ok": true,
+      "detail": "fired at 166.7 s"
+    },
+    {
+      "name": "LatencySlowBurn fired in the t1-hang phase (120 to 360 s)",
+      "ok": true,
+      "detail": "fired at 192.6 s"
+    },
+    {
+      "name": "CloudTiersDown fired in the cloud-down phase (360 to 660 s)",
+      "ok": true,
+      "detail": "fired at 366.7 s"
+    },
+    {
+      "name": "DegradedSlowBurn fired in the cloud-down phase (360 to 660 s)",
+      "ok": true,
+      "detail": "fired at 532.1 s"
+    },
+    {
+      "name": "ServingOnlyFromT3 fired in the cloud-down phase (360 to 660 s)",
+      "ok": true,
+      "detail": "fired at 417.4 s"
+    },
+    {
+      "name": "every alert that fired was resolved before the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no other alert fired",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Telegram: no failed send, and at least 10 sends (a firing and a resolved per alert)",
+      "ok": true,
+      "detail": "10 sent, 0 failed"
+    },
+    {
+      "name": "a firing and a resolved pop-up shown for every expected alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the mock upstream saw exactly the T1 and T2 attempts in the log (no other upstream call)",
+      "ok": true,
+      "detail": "mock {'t1': 210, 't2': 125}, log {'t1': 210, 't2': 125}"
+    },
+    {
+      "name": "data/real.db's count for today is unchanged",
+      "ok": true,
+      "detail": "before 0, after 0"
+    }
+  ],
+  "measured": {
+    "timeline": {
+      "LatencyFastBurn": {
+        "fired_s": 166.7,
+        "resolved_s": 366.7
+      },
+      "LatencySlowBurn": {
+        "fired_s": 192.6,
+        "resolved_s": 417.4
+      },
+      "CloudTiersDown": {
+        "fired_s": 366.7,
+        "resolved_s": 671.9
+      },
+      "ServingOnlyFromT3": {
+        "fired_s": 417.4,
+        "resolved_s": 671.9
+      },
+      "DegradedSlowBurn": {
+        "fired_s": 532.1,
+        "resolved_s": 697.6
+      }
+    },
+    "intervals": {
+      "LatencyFastBurn": {
+        "fault_phase": "t1-hang",
+        "fired_after_fault_s": 46.6,
+        "telegram_sent_after_fault_s": 52.1,
+        "popup_after_fault_s": 52.3,
+        "resolved_after_fault_end_s": 6.3,
+        "telegram_resolved_after_fault_end_s": 11.7,
+        "popup_resolved_after_fault_end_s": 22.0
+      },
+      "LatencySlowBurn": {
+        "fault_phase": "t1-hang",
+        "fired_after_fault_s": 72.5,
+        "telegram_sent_after_fault_s": 76.8,
+        "popup_after_fault_s": 77.3,
+        "resolved_after_fault_end_s": 57.0,
+        "telegram_resolved_after_fault_end_s": 62.3,
+        "popup_resolved_after_fault_end_s": 77.0
+      },
+      "CloudTiersDown": {
+        "fault_phase": "cloud-down",
+        "fired_after_fault_s": 6.3,
+        "telegram_sent_after_fault_s": 11.7,
+        "popup_after_fault_s": 12.0,
+        "resolved_after_fault_end_s": 11.4,
+        "telegram_resolved_after_fault_end_s": 31.8,
+        "popup_resolved_after_fault_end_s": 41.8
+      },
+      "DegradedSlowBurn": {
+        "fault_phase": "cloud-down",
+        "fired_after_fault_s": 171.7,
+        "telegram_sent_after_fault_s": 177.1,
+        "popup_after_fault_s": 176.9,
+        "resolved_after_fault_end_s": 37.1,
+        "telegram_resolved_after_fault_end_s": 41.4,
+        "popup_resolved_after_fault_end_s": 56.9
+      },
+      "ServingOnlyFromT3": {
+        "fault_phase": "cloud-down",
+        "fired_after_fault_s": 57.0,
+        "telegram_sent_after_fault_s": 62.3,
+        "popup_after_fault_s": 61.9,
+        "resolved_after_fault_end_s": 11.4,
+        "telegram_resolved_after_fault_end_s": 31.8,
+        "popup_resolved_after_fault_end_s": 31.9
+      }
+    },
+    "telegram_sends": 10,
+    "telegram_failed": 0,
+    "webhook_sends": 10,
+    "popups": [
+      {
+        "alertname": "LatencyFastBurn",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 172.376
+      },
+      {
+        "alertname": "LatencySlowBurn",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 197.448
+      },
+      {
+        "alertname": "CloudTiersDown",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 372.373
+      },
+      {
+        "alertname": "LatencyFastBurn",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 382.377
+      },
+      {
+        "alertname": "ServingOnlyFromT3",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 422.304
+      },
+      {
+        "alertname": "LatencySlowBurn",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 437.361
+      },
+      {
+        "alertname": "DegradedSlowBurn",
+        "status": "firing",
+        "shown": true,
+        "shown_s": 537.263
+      },
+      {
+        "alertname": "ServingOnlyFromT3",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 692.378
+      },
+      {
+        "alertname": "CloudTiersDown",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 702.289
+      },
+      {
+        "alertname": "DegradedSlowBurn",
+        "status": "resolved",
+        "shown": true,
+        "shown_s": 717.362
+      }
+    ],
+    "monitoring_memory": {
+      "exporter": {
+        "peak_mb": 52.3,
+        "mean_mb": 52.0,
+        "samples": 142
+      },
+      "notifier": {
+        "peak_mb": 43.0,
+        "mean_mb": 42.8,
+        "samples": 142
+      },
+      "alertmanager": {
+        "peak_mb": 54.6,
+        "mean_mb": 52.6,
+        "samples": 142
+      },
+      "prometheus": {
+        "peak_mb": 83.7,
+        "mean_mb": 77.4,
+        "samples": 142
+      }
+    },
+    "monitoring_memory_total_peak_mb": 233.6,
+    "min_available_ram_mb": 722,
+    "poll_errors": 0,
+    "phase_started_s": {
+      "healthy": 0.0,
+      "t1-hang": 120.1,
+      "cloud-down": 360.4,
+      "recovered": 660.5
+    },
+    "phone_arrival": "not measurable from the laptop: read from the screen recording of the recorded run",
+    "intervals_note": "Recomputed 2026-12-14 after a fix: resolved times now count from the end of each alert's own fault (the next phase's start), not from the recovery. Inputs are the timeline, pop-up log and Telegram send times stored in this file. A pop-up time is when the notifier reported success, not a seen pop-up."
+  }
+}

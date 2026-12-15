@@ -126,6 +126,16 @@ def test_slo_counts_match_the_hand_computation(summary):
     assert s["models_served"] == {"T1": {"m1": 12}, "T2": {"m2": 6}, "T3": {"m3": 4}}
 
 
+def test_availability_leaves_out_caller_errors():  # amendment M10: TRD 8 availability excludes 400, 413 and 422
+    rows = fixture_rows()
+    caller = dict(rows[-1], request_id="r99", ts_utc=ts(99), scenario="bad", http_status=400, intentional_reject=0, error_class="caller")
+    s = rp.summarize(rows + [caller], PRICE)
+    assert s["slo"]["caller_errors"] == 1
+    assert s["slo"]["availability"] == {"value": pytest.approx(22 / 24, abs=1e-6), "n": 24}  # unchanged by the caller error
+    assert s["slo"]["error_rate_after_fallback"] == {"value": pytest.approx(2 / 24, abs=1e-6), "n": 24}
+    assert "caller errors: 1" in rp.render(s)
+
+
 def test_latency_percentiles_and_the_p95_gate(summary):
     lat = summary["latency_ms"]
     assert lat["served"] == {"n": 22, "p50": 220, "p95": 1000, "max": 1100}  # sorted, 11th = 220, ceil(20.9) = 21st = 1000

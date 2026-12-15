@@ -32,6 +32,23 @@ flowchart LR
 
 Solid lines are the production path; the dotted line exists only in mock (test) mode. Everything except Cloudflare and OpenRouter runs on one laptop, bound to loopback.
 
+**Monitoring (Milestone 10, amendment M10).** Beside the gateway, never inside it: the exporter reads the same SQLite file read-only, and the only call it makes to the gateway is the liveness check. Details: [monitoring-spec.md](monitoring-spec.md).
+
+```mermaid
+flowchart LR
+    subgraph LAPTOP["Windows laptop, every port on 127.0.0.1"]
+        GW["Gateway :4000<br/>unchanged"] -->|"one row per request"| DB[("SQLite<br/>real.db or mock-RUNID.db")]
+        EX["Exporter :9108<br/>monitoring/exporter.py"] -->|"read-only"| DB
+        EX -.->|"GET /health/liveliness"| GW
+        PR["Prometheus :9090<br/>SLO and alert rules"] -->|"scrape"| EX
+        PR -->|"firing and resolved"| AM["Alertmanager :9093"]
+        AM -->|"webhook"| NT["Desktop notifier :9109"]
+        NT --> POP["Windows pop-up"]
+        GF["Grafana :3000<br/>optional"] -->|"queries"| PR
+    end
+    AM -->|"Telegram Bot API, HTTPS"| TG["Telegram"] --> PH["Phone"]
+```
+
 ## 2. Components and their jobs
 
 | Component | Job | Technology | Where | Files |
@@ -47,6 +64,12 @@ Solid lines are the production path; the dotted line exists only in mock (test) 
 | Report script | SLO tables (TRD §8) from the SQLite log | stdlib | local | `scripts/report.py` |
 | Secret scanner | Fail a commit that contains secrets | stdlib | local | `scripts/check_secrets.py` |
 | Launchers | Start gateway, mock and Ollama with the right environment | PowerShell | local | `scripts/*.ps1` |
+| Exporter (M10) | Turn the log into metrics: tiers, SLO events, latency, failovers, breakers, quota; its own health and the gateway's liveness | Python + `prometheus-client` | `127.0.0.1:9108` | `monitoring/exporter.py` |
+| Prometheus (M10) | Scrape, keep 31 days, evaluate SLO and alert rules (a real and a demo time scale) | Prometheus 3.13.7 (LTS) | `127.0.0.1:9090` | `monitoring/prometheus/` |
+| Alertmanager (M10) | Group alerts, send firing and resolved notifications to Telegram and the notifier | Alertmanager 0.35.1 | `127.0.0.1:9093` | `monitoring/alertmanager/` |
+| Desktop notifier (M10) | Show Alertmanager's notifications as Windows pop-ups | stdlib + Windows' toast API | `127.0.0.1:9109` | `monitoring/desktop_notifier.py` |
+| Dashboard (M10, optional) | SLO status, error budget, tier mix, latency, failovers, breakers, quota | Grafana OSS 13.3.3 | `127.0.0.1:3000` | `monitoring/grafana/` |
+| Monitoring launcher (M10) | Install (pinned, SHA-256 checked), start, stop, status | PowerShell | local | `scripts/run_monitoring.ps1` |
 
 ## 3. Request flow end to end
 
@@ -337,6 +360,9 @@ llm-gateway/
 │   ├── report.py  check_secrets.py
 ├── config/                    # reference_price.json, cloudflare_gateway.json
 ├── tests/                     # unit tests (gateway_core, report math, schema)
+├── monitoring/                # M10: exporter.py, desktop_notifier.py, versions.json, prometheus/, alertmanager/, grafana/
+│   └── runtime/               # git-ignored: Telegram files, Prometheus and Grafana data, logs, process ids
+├── tools/                     # git-ignored: Prometheus, Alertmanager, Grafana binaries
 ├── data/                      # git-ignored: *.db
 └── results/<run_id>/          # summary.json committed; raw exports git-ignored
 ```
@@ -370,7 +396,7 @@ Local only, no containers (Docker is not installed and not needed).
 | Item | Value |
 |---|---|
 | Prerequisites | Windows 10 22H2, Python 3.14.3 (fallback: `uv` Python 3.12 **[TEST S8]**), Ollama for Windows (≥ 4 GB install plus the 986 MB model; 11.3 GB free on C:), Cloudflare Free account, OpenRouter account with no credits |
-| Processes and ports | Ollama `127.0.0.1:11434` → mock upstream `127.0.0.1:9100` (mock mode only) → gateway `127.0.0.1:4000` (`scripts/run_gateway.ps1 -Mode real or mock, -RunId <id>`) → harness |
+| Processes and ports | Ollama `127.0.0.1:11434` → mock upstream `127.0.0.1:9100` (mock mode only) → gateway `127.0.0.1:4000` (`scripts/run_gateway.ps1 -Mode real or mock, -RunId <id>`) → harness. Monitoring, started before the gateway (`scripts/run_monitoring.ps1 -Action start`): exporter `9108`, notifier `9109`, Prometheus `9090`, Alertmanager `9093` (cluster port off), Grafana `3000` (optional), all on `127.0.0.1` |
 | Binding | `--host 127.0.0.1` explicitly; LiteLLM defaults to `0.0.0.0` **[V]** |
 | Workers | 1 (in-memory limiter, breaker, counters) |
 | Cloudflare resources | One gateway (the one named in `CF_GATEWAY_ID`): authentication on; cache on, TTL 3600 s; rate limit 15 per 60 s sliding; request logging on; payload collection off through the static upstream header `cf-aig-collect-log-payload: false` (a per-request header **[V]**, set in `extra_headers`, not a gateway setting); no provider keys stored; "Unified Billing for third-party providers" off (amendment P5); no policies, no credits, no Guardrails, no Logpush |
@@ -392,7 +418,7 @@ Local only, no containers (Docker is not installed and not needed).
 | D7 | Single worker | In-memory state is per process **[INF]** | Multiple workers + Redis |
 | D8 | Cloudflare owns the cache; LiteLLM cache off | So repeats reach Cloudflare and its HIT metric is real | LiteLLM local cache (kept only if S1 fails) |
 | D9 | Helicone dropped | Ownership banner, maintenance-only OpenRouter integration, unknown free-tier overage (Phase 0) | Helicone proxy |
-| D10 | Standard-library harness, mock, report | Only `litellm[proxy]` and `pytest` are third-party **[INF]**; fewer install and supply-chain risks | `requests`, FastAPI, pandas |
+| D10 | Standard-library harness, mock, report | Only `litellm[proxy]` and `pytest` are third-party **[INF]**, plus `prometheus-client` for the M10 exporter (amendment M10); fewer install and supply-chain risks | `requests`, FastAPI, pandas |
 | D11 | `ollama_chat/` model prefix | Docs recommend it for better responses **[V]** | `ollama/` |
 | D12 | Prompt hash in logs, never prompt text; Cloudflare payload logging off | Free-model retention unknown; synthetic prompts anyway | Full prompt logging |
 | D13 | Bind to `127.0.0.1` | LiteLLM defaults to `0.0.0.0` **[V]** | Default bind |
@@ -400,6 +426,12 @@ Local only, no containers (Docker is not installed and not needed).
 | D15 | Non-streaming only in MVP | Cloudflare stream caching and LiteLLM stream failover unverified | Streaming now |
 | D16 | Planning docs in `docs/` | The root stays tidy | Everything at root |
 | D17 | Reference price frozen per run in `config/reference_price.json` | Hypothetical cost must be reproducible and labelled | Live price lookup per request |
+| D18 | Monitoring reads the SQLite log read-only from its own process (M10) | Gateway behaviour and quota untouched | LiteLLM's Prometheus callback (changes the gateway) |
+| D19 | Prometheus rules and Alertmanager, native Windows builds, pinned and SHA-256 checked | Rules testable with `promtool`; no Docker, little RAM | Grafana alerting; a Python watcher |
+| D20 | Multiwindow burn-rate alerts on three SLOs, in a real and a separate demo time scale | A demo alert within minutes never looks like a real one | One set of windows |
+| D21 | Telegram token and chat id read by Alertmanager from git-ignored files the launcher writes from `.env` | No secret in a committed config or on a command line | Values in `alertmanager.yml` |
+| D22 | Pop-up text passed to PowerShell only in environment variables | Alert text can never run as a command | Text inside the command |
+| D23 | `GatewayDown` only after the gateway was seen up | Starting the monitoring first does not page | Alert on any failed probe |
 
 ## 13. Open items carried into Milestone 1
 
@@ -423,3 +455,5 @@ This document changed four details of the TRD. They are applied in TRD.md §6, �
 Plan amendments P1–P4 (approved 2026-12-07 with `implementation-plan.md`) are recorded in TRD §13 item 6. The one that changes this document is P4: the mock fault modes `malformed` and `empty` (§10). Amendment P5 (approved and applied 2026-12-07, TRD §13 item 7) also changes it: the `byok_only` wording in §8 and §11 is replaced by "no provider keys stored, Unified Billing for third-party providers off".
 
 Amendment M3 (approved and applied 2026-12-07, after Milestone 3) aligns §6, §7 and §10 with the Milestone 3 code and replaces wording about the project's purpose; see TRD §13 item 8 and `amendment-m3.md`.
+
+Amendment M10 (approved and applied 2026-12-14, Milestone 10) adds the monitoring to §1, §2, §9, §11 and §12 and widens D10 for `prometheus-client`; see TRD §13 item 9 and `amendment-m10.md`.

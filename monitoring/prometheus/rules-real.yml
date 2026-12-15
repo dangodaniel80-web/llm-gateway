@@ -1,0 +1,152 @@
+# SLO and alert rules, real time scale (docs/monitoring-spec.md sections 8 and 9). The other time scale's file
+# defines the same alerts with other windows; only one is loaded at a time (run_monitoring.ps1 -Timescale).
+groups:
+  - name: gateway-real
+    rules:
+      # share of bad SLO events, per SLO and window
+      - record: slo:bad_ratio:rate5m
+        expr: sum by (slo) (rate(gateway_slo_events_total{result="bad"}[5m])) / sum by (slo) (rate(gateway_slo_events_total[5m]))
+      - record: slo:bad_ratio:rate30m
+        expr: sum by (slo) (rate(gateway_slo_events_total{result="bad"}[30m])) / sum by (slo) (rate(gateway_slo_events_total[30m]))
+      - record: slo:bad_ratio:rate1h
+        expr: sum by (slo) (rate(gateway_slo_events_total{result="bad"}[1h])) / sum by (slo) (rate(gateway_slo_events_total[1h]))
+      - record: slo:bad_ratio:rate6h
+        expr: sum by (slo) (rate(gateway_slo_events_total{result="bad"}[6h])) / sum by (slo) (rate(gateway_slo_events_total[6h]))
+      # SLO events in each long window, for the traffic minimum
+      - record: slo:events:increase1h
+        expr: sum by (slo) (increase(gateway_slo_events_total[1h]))
+      - record: slo:events:increase6h
+        expr: sum by (slo) (increase(gateway_slo_events_total[6h]))
+      - alert: AvailabilityFastBurn
+        expr: |
+          slo:bad_ratio:rate1h{slo="availability"} >= 0.144
+          and slo:bad_ratio:rate5m{slo="availability"} >= 0.144
+          and slo:events:increase1h{slo="availability"} >= 10
+        labels:
+          severity: critical
+          timescale: real
+        annotations:
+          summary: "Requests are failing: the availability budget is burning at least 14.4 times too fast."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#availabilityfastburn
+      - alert: AvailabilitySlowBurn
+        expr: |
+          slo:bad_ratio:rate6h{slo="availability"} >= 0.06
+          and slo:bad_ratio:rate30m{slo="availability"} >= 0.06
+          and slo:events:increase6h{slo="availability"} >= 10
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "Requests keep failing: the availability budget is burning at least 6 times too fast."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#availabilityslowburn
+      - alert: LatencyFastBurn
+        expr: |
+          slo:bad_ratio:rate1h{slo="latency"} >= 0.72
+          and slo:bad_ratio:rate5m{slo="latency"} >= 0.72
+          and slo:events:increase1h{slo="latency"} >= 10
+        labels:
+          severity: critical
+          timescale: real
+        annotations:
+          summary: "Most answers take longer than 5 s: the latency budget is burning at least 14.4 times too fast."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#latencyfastburn
+      - alert: LatencySlowBurn
+        expr: |
+          slo:bad_ratio:rate6h{slo="latency"} >= 0.3
+          and slo:bad_ratio:rate30m{slo="latency"} >= 0.3
+          and slo:events:increase6h{slo="latency"} >= 10
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "Many answers take longer than 5 s: the latency budget is burning at least 6 times too fast."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#latencyslowburn
+      - alert: DegradedSlowBurn
+        expr: |
+          slo:bad_ratio:rate6h{slo="degraded"} >= 0.6
+          and slo:bad_ratio:rate30m{slo="degraded"} >= 0.6
+          and slo:events:increase6h{slo="degraded"} >= 10
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "Most requests are answered by the local model instead of the cloud: the budget is burning at least 6 times too fast."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#degradedslowburn
+      - alert: CloudTiersDown
+        expr: |
+          max by (breaker) (gateway_breaker_state{state=~"open|half_open"}) == 1
+          and on() (time() - gateway_last_row_timestamp_seconds) < 300
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "The {{ $labels.breaker }} breaker is open: requests skip the cloud models and go to the local model."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#cloudtiersdown
+      - alert: ServingOnlyFromT3
+        expr: |
+          sum(increase(gateway_requests_total{tier_served="T3"}[5m])) >= 3
+          and on() (sum(increase(gateway_requests_total{tier_served=~"T1|T2"}[5m])) or vector(0)) == 0
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "Every recent request was answered by the local model (T3), none by a cloud model."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#servingonlyfromt3
+      - alert: QuotaNearCap
+        expr: |
+          gateway_quota_used_today >= 0.8 * gateway_quota_daily_cap
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "Upstream calls today have reached 80% of the daily cap; at the cap every request goes to the local model."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#quotanearcap
+      - alert: GatewayDown
+        expr: |
+          gateway_up == 0 and gateway_seen_up == 1
+        for: 1m
+        labels:
+          severity: critical
+          timescale: real
+        annotations:
+          summary: "The gateway stopped answering its health check on 127.0.0.1."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewaydown
+      - alert: ExporterDown
+        expr: |
+          up{job="gateway_exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          timescale: real
+        annotations:
+          summary: "Prometheus cannot read the gateway exporter: the gateway is not being watched."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#exporterdown
+      - alert: GatewayLogUnreadable
+        expr: |
+          gateway_log_present == 1 and (time() - gateway_exporter_last_read_timestamp_seconds) > 60
+        for: 2m
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "The gateway's log database exists but cannot be read."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewaylogunreadable
+      - alert: FailoverRateHigh
+        expr: |
+          sum(rate(gateway_failovers_total[1h])) / sum(rate(gateway_requests_total[1h])) >= 0.5
+          and sum(increase(gateway_requests_total[1h])) >= 10
+        labels:
+          severity: info
+          timescale: real
+        annotations:
+          summary: "More than half of recent requests failed over from T1 to T2. T1 may be degraded."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#failoverratehigh
+      - alert: GatewayAbsorbedErrors
+        expr: |
+          sum(increase(gateway_absorbed_errors_total[15m])) > 0
+        labels:
+          severity: warning
+          timescale: real
+        annotations:
+          summary: "The gateway absorbed errors while logging or checking requests (log_errors or policy_errors rose)."
+          runbook_url: https://github.com/dangodaniel80-web/llm-gateway/blob/main/docs/runbook.md#gatewayabsorbederrors

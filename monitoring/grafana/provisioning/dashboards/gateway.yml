@@ -1,0 +1,10 @@
+# Loads monitoring/grafana/dashboards/*.json; run_monitoring.ps1 sets GF_DASHBOARDS_JSON to that folder.
+# The dashboard is edited in the JSON file, not in the browser.
+apiVersion: 1
+providers:
+  - name: gateway
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: $GF_DASHBOARDS_JSON
